@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T恤效果图工具</title>
+
+<style>
+body{
+font-family:Arial;
+background:#f5f5f5;
+text-align:center;
+padding:20px;
+}
+
+canvas{
+border:1px solid #ccc;
+background:white;
+margin-top:20px;
+}
+
+.controls{
+margin-top:20px;
+}
+
+button{
+padding:10px 20px;
+margin:5px;
+border:none;
+background:#333;
+color:white;
+border-radius:5px;
+}
+
+input{
+margin:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>手机T恤效果图工具</h2>
+
+<div class="controls">
+
+<p>上传客户LOGO</p>
+<input type="file" id="upload">
+
+<br>
+
+<button onclick="center()">胸前居中</button>
+<button onclick="left()">左胸</button>
+<button onclick="right()">右胸</button>
+
+<br>
+
+<button onclick="download()">导出效果图</button>
+
+</div>
+
+<canvas id="canvas" width="600" height="600"></canvas>
+
+<script>
+
+const canvas = document.getElementById("canvas")
+const ctx = canvas.getContext("2d")
+
+let img = new Image()
+let logo = new Image()
+
+img.src = "https://i.imgur.com/2DhmtJ4.png"
+
+let x = 300
+let y = 250
+let scale = 1
+
+img.onload = draw
+
+function draw(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+ctx.drawImage(img,0,0,600,600)
+
+if(logo.src){
+
+let w = logo.width * scale
+let h = logo.height * scale
+
+ctx.drawImage(logo,x-w/2,y-h/2,w,h)
+
+}
+
+}
+
+document.getElementById("upload").onchange = function(e){
+
+let reader = new FileReader()
+
+reader.onload = function(event){
+
+logo.src = event.target.result
+
+logo.onload = draw
+
+}
+
+reader.readAsDataURL(e.target.files[0])
+
+}
+
+function center(){
+
+x = 300
+y = 250
+scale = 0.5
+draw()
+
+}
+
+function left(){
+
+x = 200
+y = 200
+scale = 0.25
+draw()
+
+}
+
+function right(){
+
+x = 400
+y = 200
+scale = 0.25
+draw()
+
+}
+
+function download(){
+
+let link = document.createElement("a")
+link.download = "tshirt.png"
+link.href = canvas.toDataURL()
+link.click()
+
+}
+
+canvas.addEventListener("mousemove",function(e){
+
+if(e.buttons==1){
+
+let rect = canvas.getBoundingClientRect()
+
+x = e.clientX - rect.left
+y = e.clientY - rect.top
+
+draw()
+
+}
+
+})
+
+</script>
+
+</body>
+</html>
