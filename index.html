@@ -1,65 +1,1674 @@
-<!DOCTYPE html><html lang="zh"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/><title>定制服装手机工具 A6 原图优先导出</title><style>
-:root{--bg:#f5f6f8;--card:#fff;--line:#e5e7eb;--text:#111827;--muted:#6b7280;--primary:#111827;--safe-bottom:max(14px, env(safe-area-inset-bottom))}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"PingFang SC","Microsoft YaHei",sans-serif}
-.app{max-width:760px;margin:0 auto;padding:14px 12px calc(110px + var(--safe-bottom))}
-.card,.canvas-wrap{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(17,24,39,.06);padding:14px;margin-bottom:12px}
-h1{font-size:18px;margin:0 0 6px}.sub,.hint{font-size:12px;color:var(--muted);line-height:1.5}.section-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin-bottom:12px}
-.badge{width:24px;height:24px;border-radius:999px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
-.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:10px}.tab,.smallbtn{white-space:nowrap;border:1px solid var(--line);background:#fff;padding:10px 12px;border-radius:999px;font-size:13px}.tab.active,.smallbtn.active{background:var(--primary);color:#fff}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}label{font-size:13px}
-input[type=file],input[type=text],select{width:100%;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:14px}input[type=range]{width:100%}
-.btn{border:1px solid var(--line);background:var(--primary);color:#fff;border-radius:12px;padding:11px 14px;font-size:14px;width:100%}.btn.secondary{background:#fff;color:var(--text)}.btn:disabled{opacity:.5}
-.file-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:14px;background:#fafafa}.file-name{font-size:12px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-canvas{width:100%;height:auto;background:#fff;border:1px dashed var(--line);border-radius:12px;touch-action:none}.status{margin-top:8px;font-size:12px;padding:8px 10px;border-radius:10px;background:#fffbeb;color:#92400e}.ok{background:#ecfdf5;color:#065f46}
-.toolbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-bottom))}.toolbar-grid{max-width:760px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.preview-box{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mini{background:#fafafa;border:1px solid var(--line);border-radius:14px;padding:8px}.mini-title{font-size:12px;color:var(--muted);margin-bottom:6px}.preview-canvas{width:100%;height:auto;border:1px dashed var(--line);border-radius:10px;background:#fff}
-.warn{font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 10px;margin-top:8px}
-.okbox{font-size:12px;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:8px 10px;margin-top:8px}
-</style></head><body><div class="app">
-<div class="card"><h1>定制服装手机工具 A6 原图优先导出</h1><div class="sub">在 A5 基础上继续提升画质：导出时优先保留客户图原始像素，智能把导出尺寸拉高，减少二次压缩感。</div></div>
-<div class="canvas-wrap"><div class="tabs" id="sideTabs"><button class="tab active" data-side="front">正面样衣</button><button class="tab" data-side="back">背面样衣</button></div><canvas id="canvas" width="1200" height="1200"></canvas><div id="status" class="status">先上传样衣模板，再上传客户图案。</div><div class="hint" style="margin-top:8px">单指拖动图案，双指直接缩放图案。预览轻量，导出走原图优先逻辑。</div></div>
-<div class="card"><div class="section-title"><span class="badge">1</span>上传样衣模板</div><div class="file-row"><div class="file-name" id="frontName">正面样衣：未上传</div><input type="file" id="frontUpload" accept="image/*"/></div><div class="file-row"><div class="file-name" id="backName">背面样衣：未上传</div><input type="file" id="backUpload" accept="image/*"/></div></div>
-<div class="card"><div class="section-title"><span class="badge">2</span>上传客户图案</div><div class="file-row"><div class="file-name" id="designName">客户图案 / LOGO：未上传</div><input type="file" id="designUpload" accept="image/*"/></div><div class="grid2"><button class="smallbtn active" id="modeWhite">去白底</button><button class="smallbtn" id="modeSmart">智能抠图</button></div><div class="field"><label>抠图强度：<span id="strengthVal">中</span></label><input type="range" id="strengthRange" min="1" max="3" step="1" value="2"/></div><div class="field"><label><input type="checkbox" id="cleanEdge" checked/> 清边（减少白边）</label></div><div class="preview-box"><div class="mini"><div class="mini-title">原图预览</div><canvas id="rawPreview" class="preview-canvas" width="300" height="300"></canvas></div><div class="mini"><div class="mini-title">抠图后预览</div><canvas id="cutPreview" class="preview-canvas" width="300" height="300"></canvas></div></div></div>
-<div class="card"><div class="section-title"><span class="badge">3</span>摆位置</div><div class="grid2"><button class="smallbtn" id="presetCenter">胸前居中</button><button class="smallbtn" id="presetBig">大图居中</button><button class="smallbtn" id="presetLeft">左胸</button><button class="smallbtn" id="presetRight">右胸</button></div><div class="field"><label>X：<span id="xVal">600</span></label><input type="range" id="xRange" min="0" max="1200" value="600"/></div><div class="field"><label>Y：<span id="yVal">520</span></label><input type="range" id="yRange" min="0" max="1200" value="520"/></div><div class="field"><label>缩放：<span id="scaleVal">100%</span></label><input type="range" id="scaleRange" min="10" max="260" value="100"/></div><div class="field"><label>透明度：<span id="opacityVal">96%</span></label><input type="range" id="opacityRange" min="10" max="100" value="96"/></div></div>
-<div class="card"><div class="section-title"><span class="badge">4</span>加文字</div><div class="field"><label>文字内容</label><input type="text" id="textInput" placeholder="例如：Jessica / TEAM / 2026"/></div><div class="field"><label>字号：<span id="textSizeVal">80</span></label><input type="range" id="textSizeRange" min="20" max="180" value="80"/></div><div class="field"><label>文字位置 Y：<span id="textYVal">900</span></label><input type="range" id="textYRange" min="0" max="1200" value="900"/></div></div>
-<div class="card"><div class="section-title"><span class="badge">5</span>原图优先导出</div><div class="field"><label>基础导出分辨率</label><select id="exportRes"><option value="1200">1200 × 1200（快）</option><option value="2000" selected>2000 × 2000（推荐）</option><option value="3000">3000 × 3000（高清）</option><option value="4000">4000 × 4000（更清晰）</option></select></div><div class="field"><label><input type="checkbox" id="preferOriginal" checked/> 原图优先（推荐开启）</label></div><div class="okbox">开启后：如果客户图本身更高清，导出时会优先抬高最终尺寸，尽量避免把高清原图压成低清效果图。</div><div class="warn">发淘宝客服建议：2000 或 3000 + 原图优先开启。</div><div class="grid2" style="margin-top:10px"><button class="btn secondary" id="refreshBtn">生成 / 刷新</button><button class="btn" id="exportBtn">导出高清效果图</button></div><div class="grid2" style="margin-top:8px"><button class="btn secondary" id="shareBtn">导出并分享</button><button class="btn secondary" id="saveGuideBtn">发客户更方便</button></div></div>
-</div><div class="toolbar"><div class="toolbar-grid"><button class="btn secondary" id="bottomCenter">胸前居中</button><button class="btn" id="bottomShare">导出并分享</button></div></div><script>
-const PREVIEW_SIZE=1200,canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d'),rawPreview=document.getElementById('rawPreview'),rawCtx=rawPreview.getContext('2d'),cutPreview=document.getElementById('cutPreview'),cutCtx=cutPreview.getContext('2d');
-let activeSide='front',frontImg=null,backImg=null,designImg=null,processedDesign=null,cutMode='white',strength=2,cleanEdge=true,designX=600,designY=520,scale=100,opacity=96,textValue='',textSize=80,textY=900,dragging=false,dragOffsetX=0,dragOffsetY=0,pinching=false,pinchStartDistance=0,pinchStartScale=100;
-const tabs=document.querySelectorAll('#sideTabs .tab'),frontUpload=document.getElementById('frontUpload'),backUpload=document.getElementById('backUpload'),designUpload=document.getElementById('designUpload'),statusBox=document.getElementById('status'),frontName=document.getElementById('frontName'),backName=document.getElementById('backName'),designName=document.getElementById('designName'),xRange=document.getElementById('xRange'),yRange=document.getElementById('yRange'),scaleRange=document.getElementById('scaleRange'),opacityRange=document.getElementById('opacityRange'),textInput=document.getElementById('textInput'),textSizeRange=document.getElementById('textSizeRange'),textYRange=document.getElementById('textYRange'),xVal=document.getElementById('xVal'),yVal=document.getElementById('yVal'),scaleVal=document.getElementById('scaleVal'),opacityVal=document.getElementById('opacityVal'),textSizeVal=document.getElementById('textSizeVal'),textYVal=document.getElementById('textYVal'),modeWhite=document.getElementById('modeWhite'),modeSmart=document.getElementById('modeSmart'),strengthRange=document.getElementById('strengthRange'),strengthVal=document.getElementById('strengthVal'),cleanEdgeBox=document.getElementById('cleanEdge'),exportRes=document.getElementById('exportRes'),preferOriginal=document.getElementById('preferOriginal');
-function readFileToImage(file,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>cb(i);i.src=r.result};r.readAsDataURL(file)}
-function removeByWhite(img,level,doClean){const off=document.createElement('canvas');off.width=img.width;off.height=img.height;const c=off.getContext('2d',{willReadFrequently:true});c.drawImage(img,0,0);const id=c.getImageData(0,0,off.width,off.height),d=id.data,thr=level===1?245:level===2?235:220,clean=doClean?8+level*6:0;for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(r>=thr&&g>=thr&&b>=thr)d[i+3]=0;else if(doClean){const score=(255-r)+(255-g)+(255-b);if(score<clean)d[i+3]=0}}c.putImageData(id,0,0);return off}
-function removeByCorners(img,level,doClean){const off=document.createElement('canvas');off.width=img.width;off.height=img.height;const c=off.getContext('2d',{willReadFrequently:true});c.drawImage(img,0,0);const w=off.width,h=off.height,id=c.getImageData(0,0,w,h),d=id.data;function sample(x,y){const i=(y*w+x)*4;return[d[i],d[i+1],d[i+2]]}const pts=[sample(5,5),sample(w-6,5),sample(5,h-6),sample(w-6,h-6)],bg=pts.reduce((a,p)=>[a[0]+p[0],a[1]+p[1],a[2]+p[2]],[0,0,0]).map(v=>Math.round(v/4)),thr=level===1?40:level===2?65:95,soften=doClean?12:0;for(let i=0;i<d.length;i+=4){const dr=d[i]-bg[0],dg=d[i+1]-bg[1],db=d[i+2]-bg[2],dist=Math.sqrt(dr*dr+dg*dg+db*db);if(dist<=thr)d[i+3]=0;else if(doClean&&dist<=thr+soften){const t=(dist-thr)/soften;d[i+3]=Math.round(d[i+3]*t)}}c.putImageData(id,0,0);return off}
-function processDesign(){if(!designImg){processedDesign=null;drawPreviews();redraw();return}processedDesign=cutMode==='white'?removeByWhite(designImg,strength,cleanEdge):removeByCorners(designImg,strength,cleanEdge);drawPreviews();redraw()}
-function currentShirt(){return activeSide==='front'?frontImg:backImg}
-function fitContain(img,bw,bh){const s=Math.min(bw/img.width,bh/img.height);return{w:img.width*s,h:img.height*s,x:(bw-img.width*s)/2,y:(bh-img.height*s)/2}}
-function fitCover(img,bw,bh){const s=Math.max(bw/img.width,bh/img.height);return{w:img.width*s,h:img.height*s,x:(bw-img.width*s)/2,y:(bh-img.height*s)/2}}
-function drawPreviews(){rawCtx.clearRect(0,0,300,300);cutCtx.clearRect(0,0,300,300);rawCtx.fillStyle='#fff';rawCtx.fillRect(0,0,300,300);cutCtx.fillStyle='#fff';cutCtx.fillRect(0,0,300,300);if(designImg){const r=fitContain(designImg,300,300);rawCtx.drawImage(designImg,r.x,r.y,r.w,r.h)}if(processedDesign){const r=fitContain(processedDesign,300,300);cutCtx.drawImage(processedDesign,r.x,r.y,r.w,r.h)}}
-function drawScene(targetCanvas,size){const c=targetCanvas.getContext('2d');c.clearRect(0,0,size,size);const shirt=currentShirt();if(shirt){const box=fitCover(shirt,size,size);c.drawImage(shirt,box.x,box.y,box.w,box.h)}else{c.fillStyle='#fff';c.fillRect(0,0,size,size);c.fillStyle='#6b7280';c.font=`${Math.round(size*0.027)}px sans-serif`;c.fillText('请先上传样衣模板',size*0.33,size*0.52)}if(processedDesign){const base=0.26*size,longest=Math.max(processedDesign.width,processedDesign.height),finalScale=(base/longest)*(scale/100),dw=processedDesign.width*finalScale,dh=processedDesign.height*finalScale,sx=designX*(size/PREVIEW_SIZE),sy=designY*(size/PREVIEW_SIZE);c.save();c.globalAlpha=opacity/100;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(processedDesign,sx-dw/2,sy-dh/2,dw,dh);c.restore()}if(textValue){c.save();c.fillStyle='#111111';c.textAlign='center';c.textBaseline='middle';c.font=`${Math.round(textSize*(size/PREVIEW_SIZE))}px sans-serif`;c.fillText(textValue,size/2,textY*(size/PREVIEW_SIZE));c.restore()}}
-function redraw(){drawScene(canvas,PREVIEW_SIZE);xVal.textContent=Math.round(xRange.value);yVal.textContent=Math.round(yRange.value);scaleVal.textContent=`${Math.round(scaleRange.value)}%`;opacityVal.textContent=`${opacityRange.value}%`;textSizeVal.textContent=textSizeRange.value;textYVal.textContent=textYRange.value;strengthVal.textContent=strength===1?'弱':strength===2?'中':'强';if(!currentShirt()){statusBox.textContent='先上传样衣模板。';statusBox.className='status'}else if(!processedDesign){statusBox.textContent='样衣已上传，再上传客户图案。';statusBox.className='status'}else{statusBox.textContent='抠图完成，可以拖动客户图案；现在也支持双指缩放。';statusBox.className='status ok'}}
-function syncUI(){xRange.value=Math.round(designX);yRange.value=Math.round(designY);scaleRange.value=Math.round(scale);opacityRange.value=opacity;textInput.value=textValue;textSizeRange.value=textSize;textYRange.value=textY}
-function presetCenter(){designX=600;designY=520;scale=100;syncUI();redraw()}function presetBig(){designX=600;designY=560;scale=170;syncUI();redraw()}function presetLeft(){designX=420;designY=430;scale=60;syncUI();redraw()}function presetRight(){designX=780;designY=430;scale=60;syncUI();redraw()}
-function computeExportSize(){let size=parseInt(exportRes.value,10);if(preferOriginal.checked&&processedDesign){const basePreview=0.26*PREVIEW_SIZE,longest=Math.max(processedDesign.width,processedDesign.height),previewDraw=(basePreview/longest)*(scale/100)*longest;const rawNeed=Math.round((processedDesign.width/Math.max(1,previewDraw))*PREVIEW_SIZE);size=Math.max(size, Math.min(6000, rawNeed));}return Math.round(size);}
-async function makeExportBlob(){if(!currentShirt()){alert('请先上传样衣模板');return null}const size=computeExportSize(),out=document.createElement('canvas');out.width=size;out.height=size;drawScene(out,size);return await new Promise(r=>out.toBlob(r,'image/png'))}
-async function exportPNG(){const blob=await makeExportBlob();if(!blob)return;const size=computeExportSize();const url=URL.createObjectURL(blob),a=document.createElement('a');a.download=`mockup_${activeSide}_${size}.png`;a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
-async function sharePNG(){const blob=await makeExportBlob();if(!blob)return;const size=computeExportSize();try{const file=new File([blob],`mockup_${activeSide}_${size}.png`,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:'效果图',text:'定制服装效果图',files:[file]})}else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.download=file.name;a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);alert('当前浏览器不支持直接分享图片文件，已下载到“文件/下载”。')}}catch(err){if(String(err).includes('AbortError'))return;await exportPNG()}}
-function showSaveGuide(){alert('建议：\n1. 淘宝客服/企业微信发图，用 2000 或 3000 + 原图优先开启\n2. 点“导出并分享”优先\n3. 如果仍下载到文件，可在 文件App→下载 里长按图片→共享')}
-function pointerToCanvas(clientX,clientY){const rect=canvas.getBoundingClientRect();return{x:(clientX-rect.left)*(PREVIEW_SIZE/rect.width),y:(clientY-rect.top)*(PREVIEW_SIZE/rect.height)}}function touchDistance(t1,t2){const dx=t1.clientX-t2.clientX,dy=t1.clientY-t2.clientY;return Math.sqrt(dx*dx+dy*dy)}
-tabs.forEach(tab=>tab.addEventListener('click',()=>{tabs.forEach(t=>t.classList.remove('active'));tab.classList.add('active');activeSide=tab.dataset.side;redraw()}));
-frontUpload.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;frontName.textContent=`正面样衣：${f.name}`;readFileToImage(f,img=>{frontImg=img;activeSide='front';tabs[0].classList.add('active');tabs[1].classList.remove('active');redraw()})});
-backUpload.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;backName.textContent=`背面样衣：${f.name}`;readFileToImage(f,img=>{backImg=img;redraw()})});
-designUpload.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;designName.textContent=`客户图案 / LOGO：${f.name}`;readFileToImage(f,img=>{designImg=img;processDesign();presetCenter()})});
-modeWhite.addEventListener('click',()=>{cutMode='white';modeWhite.classList.add('active');modeSmart.classList.remove('active');processDesign()});
-modeSmart.addEventListener('click',()=>{cutMode='smart';modeSmart.classList.add('active');modeWhite.classList.remove('active');processDesign()});
-strengthRange.addEventListener('input',e=>{strength=+e.target.value;processDesign()});
-cleanEdgeBox.addEventListener('change',e=>{cleanEdge=e.target.checked;processDesign()});
-xRange.addEventListener('input',e=>{designX=+e.target.value;redraw()});yRange.addEventListener('input',e=>{designY=+e.target.value;redraw()});scaleRange.addEventListener('input',e=>{scale=+e.target.value;redraw()});opacityRange.addEventListener('input',e=>{opacity=+e.target.value;redraw()});textInput.addEventListener('input',e=>{textValue=e.target.value;redraw()});textSizeRange.addEventListener('input',e=>{textSize=+e.target.value;redraw()});textYRange.addEventListener('input',e=>{textY=+e.target.value;redraw()});
-document.getElementById('presetCenter').onclick=presetCenter;document.getElementById('presetBig').onclick=presetBig;document.getElementById('presetLeft').onclick=presetLeft;document.getElementById('presetRight').onclick=presetRight;document.getElementById('bottomCenter').onclick=presetCenter;document.getElementById('refreshBtn').onclick=redraw;document.getElementById('exportBtn').onclick=exportPNG;document.getElementById('shareBtn').onclick=sharePNG;document.getElementById('saveGuideBtn').onclick=showSaveGuide;document.getElementById('bottomShare').onclick=sharePNG;
-canvas.addEventListener('touchstart',e=>{if(!processedDesign)return;if(e.touches.length===2){pinching=true;dragging=false;pinchStartDistance=touchDistance(e.touches[0],e.touches[1]);pinchStartScale=scale;return}if(e.touches.length===1){const t=e.touches[0],p=pointerToCanvas(t.clientX,t.clientY);dragging=true;pinching=false;dragOffsetX=p.x-designX;dragOffsetY=p.y-designY}},{passive:true});
-canvas.addEventListener('touchmove',e=>{if(pinching&&e.touches.length===2){const dist=touchDistance(e.touches[0],e.touches[1]),ratio=dist/pinchStartDistance;scale=Math.max(10,Math.min(260,pinchStartScale*ratio));syncUI();redraw();return}if(!dragging||e.touches.length!==1)return;const t=e.touches[0],p=pointerToCanvas(t.clientX,t.clientY);designX=Math.max(0,Math.min(PREVIEW_SIZE,p.x-dragOffsetX));designY=Math.max(0,Math.min(PREVIEW_SIZE,p.y-dragOffsetY));syncUI();redraw()},{passive:true});
-canvas.addEventListener('touchend',e=>{if(e.touches.length<2)pinching=false;if(e.touches.length===0)dragging=false});
-canvas.addEventListener('mousedown',e=>{if(!processedDesign)return;const p=pointerToCanvas(e.clientX,e.clientY);dragging=true;dragOffsetX=p.x-designX;dragOffsetY=p.y-designY});
-window.addEventListener('mousemove',e=>{if(!dragging)return;const p=pointerToCanvas(e.clientX,e.clientY);designX=Math.max(0,Math.min(PREVIEW_SIZE,p.x-dragOffsetX));designY=Math.max(0,Math.min(PREVIEW_SIZE,p.y-dragOffsetY));syncUI();redraw()});
-window.addEventListener('mouseup',()=>{dragging=false});
-drawPreviews();redraw();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qihang Apparel | Custom T-Shirt & Hoodie Manufacturer | OEM ODM Supplier China</title>
+<meta name="description" content="Guangzhou Qihang Garment Trading Co., Ltd. Professional custom apparel manufacturer. OEM/ODM T-shirts, hoodies, uniforms, workwear. Low MOQ, fast production, worldwide shipping.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#1A3A6B;
+  --blue-mid:#1E4D8C;
+  --blue-light:#2563B0;
+  --accent:#E8820C;
+  --accent-hover:#D4720A;
+  --dark:#0D1B2A;
+  --dark-2:#111827;
+  --dark-3:#1F2937;
+  --mid:#6B7280;
+  --border:#E5E7EB;
+  --border-dark:#2D3748;
+  --bg:#F7F8FA;
+  --bg-2:#EEF0F4;
+  --white:#FFFFFF;
+  --text:#0D1B2A;
+  --text-2:#374151;
+  --text-3:#6B7280;
+  --green:#059669;
+  --sans:'Barlow','Noto Sans SC',sans-serif;
+  --condensed:'Barlow Condensed','Noto Sans SC',sans-serif;
+  --radius:3px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--sans);background:var(--white);color:var(--text);overflow-x:hidden;font-size:15px;line-height:1.6;}
+a{text-decoration:none;color:inherit;}
+img{max-width:100%;display:block;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:var(--blue);}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--dark);padding:.4rem 0;border-bottom:1px solid rgba(255,255,255,.06);}
+.topbar-inner{max-width:1280px;margin:0 auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:center;gap:2.5rem;flex-wrap:wrap;}
+.topbar-item{font-size:.68rem;color:rgba(255,255,255,.65);display:flex;align-items:center;gap:.4rem;font-family:var(--sans);font-weight:500;letter-spacing:.02em;}
+.topbar-item svg{width:12px;height:12px;opacity:.7;}
+.topbar-item strong{color:rgba(255,255,255,.9);}
+.topbar-dot{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.2);}
+
+/* ── NAV ── */
+nav{background:var(--white);border-bottom:3px solid var(--blue);position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(0,0,0,.08);}
+.nav-inner{max-width:1280px;margin:0 auto;padding:.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo-wrap{display:flex;align-items:center;gap:.9rem;}
+.nav-logo-mark{width:38px;height:38px;background:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.nav-logo-mark svg{width:22px;height:22px;fill:#fff;}
+.nav-logo-text{display:flex;flex-direction:column;gap:.04rem;}
+.nav-logo-name{font-family:var(--condensed);font-size:1.2rem;font-weight:800;color:var(--blue);letter-spacing:.02em;line-height:1;}
+.nav-logo-sub{font-size:.52rem;color:var(--mid);letter-spacing:.1em;text-transform:uppercase;font-weight:600;}
+.nav-links{display:flex;gap:0;list-style:none;}
+.nav-links a{font-size:.73rem;font-weight:600;color:var(--text-2);padding:.5rem .85rem;transition:color .2s;white-space:nowrap;letter-spacing:.02em;text-transform:uppercase;}
+.nav-links a:hover{color:var(--blue);}
+.nav-actions{display:flex;align-items:center;gap:.6rem;}
+.lang-toggle{display:flex;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.lang-btn{padding:.3rem .55rem;font-size:.6rem;font-weight:700;background:none;border:none;cursor:pointer;color:var(--mid);font-family:var(--sans);transition:all .2s;letter-spacing:.04em;}
+.lang-btn.active{background:var(--blue);color:#fff;}
+.lang-div{width:1px;background:var(--border);}
+.nav-quote{padding:.5rem 1.3rem;background:var(--accent);color:#fff;font-size:.7rem;font-weight:700;border:none;cursor:pointer;border-radius:var(--radius);white-space:nowrap;transition:background .2s;letter-spacing:.03em;text-transform:uppercase;}
+.nav-quote:hover{background:var(--accent-hover);}
+
+/* ── HERO ── */
+#hero{background:var(--blue);padding:0;position:relative;overflow:hidden;}
+.hero-bg-lines{position:absolute;inset:0;overflow:hidden;}
+.hero-bg-lines::before{content:'';position:absolute;top:-20%;right:-10%;width:700px;height:700px;border:1px solid rgba(255,255,255,.04);border-radius:50%;}
+.hero-bg-lines::after{content:'';position:absolute;top:-5%;right:-5%;width:450px;height:450px;border:1px solid rgba(255,255,255,.06);border-radius:50%;}
+.hero-grid-pattern{position:absolute;inset:0;opacity:.03;background-image:linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px);background-size:40px 40px;}
+.hero-accent-bar{height:4px;background:linear-gradient(90deg,var(--accent),#F59E0B,var(--accent));width:100%;}
+.hero-inner{max-width:1280px;margin:0 auto;padding:4rem 1.5rem 3.5rem;display:grid;grid-template-columns:1fr 400px;gap:4rem;align-items:center;position:relative;z-index:2;}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:.6rem;background:rgba(232,130,12,.15);border:1px solid rgba(232,130,12,.35);padding:.3rem .9rem;font-size:.63rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#FCD34D;margin-bottom:1.2rem;}
+.hero-eyebrow::before{content:'';display:inline-block;width:6px;height:6px;background:var(--accent);border-radius:50%;}
+.hero-h1{font-family:var(--condensed);font-size:clamp(2.2rem,4vw,3.4rem);font-weight:800;line-height:1.05;color:#fff;margin-bottom:1rem;letter-spacing:.01em;}
+.hero-h1 .line1{display:block;color:#fff;}
+.hero-h1 .line2{display:block;color:#FCD34D;}
+.hero-h1 .line3{display:block;color:rgba(255,255,255,.7);font-size:clamp(1.1rem,2vw,1.6rem);font-weight:600;margin-top:.2rem;}
+.hero-tags{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0 1.3rem;}
+.hero-tag{padding:.2rem .7rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);font-size:.63rem;font-weight:600;color:rgba(255,255,255,.8);letter-spacing:.04em;text-transform:uppercase;}
+.hero-desc{font-size:.88rem;line-height:1.8;color:rgba(255,255,255,.75);margin-bottom:1.8rem;max-width:540px;}
+.hero-btns{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:2.5rem;}
+.btn-accent{padding:.75rem 1.8rem;background:var(--accent);color:#fff;font-size:.75rem;font-weight:700;border:none;cursor:pointer;border-radius:var(--radius);display:inline-flex;align-items:center;gap:.4rem;transition:all .2s;letter-spacing:.04em;text-transform:uppercase;}
+.btn-accent:hover{background:var(--accent-hover);transform:translateY(-1px);}
+.btn-white-outline{padding:.75rem 1.6rem;background:transparent;color:#fff;font-size:.75rem;font-weight:600;border:1px solid rgba(255,255,255,.35);cursor:pointer;border-radius:var(--radius);display:inline-flex;align-items:center;gap:.4rem;transition:all .2s;letter-spacing:.04em;text-transform:uppercase;}
+.btn-white-outline:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.6);}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid rgba(255,255,255,.12);padding-top:1.5rem;}
+.hero-stat{text-align:center;padding:.8rem .3rem;border-right:1px solid rgba(255,255,255,.08);}
+.hero-stat:last-child{border-right:none;}
+.hero-stat-num{font-family:var(--condensed);font-size:1.9rem;font-weight:800;color:#FCD34D;line-height:1;}
+.hero-stat-label{font-size:.58rem;color:rgba(255,255,255,.55);margin-top:.2rem;text-transform:uppercase;letter-spacing:.1em;font-weight:600;}
+.hero-right{display:flex;flex-direction:column;gap:.7rem;}
+.hero-info-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);padding:1.3rem 1.5rem;}
+.hero-info-card-title{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:rgba(255,255,255,.5);margin-bottom:.7rem;display:flex;align-items:center;gap:.5rem;}
+.hero-info-card-title::before{content:'';display:inline-block;width:14px;height:2px;background:var(--accent);}
+.hero-info-card ul{list-style:none;display:flex;flex-direction:column;gap:.35rem;}
+.hero-info-card ul li{font-size:.8rem;color:rgba(255,255,255,.82);display:flex;align-items:center;gap:.55rem;}
+.hero-info-card ul li::before{content:'✓';color:#FCD34D;font-weight:700;font-size:.65rem;flex-shrink:0;}
+
+/* ── SECTION BASE ── */
+.section-wrap{max-width:1280px;margin:0 auto;padding:0 1.5rem;}
+section{padding:4.5rem 0;}
+.sec-header{margin-bottom:2.5rem;}
+.sec-tag{display:inline-flex;align-items:center;gap:.4rem;padding:.22rem .75rem;background:var(--blue);color:#fff;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.75rem;}
+.sec-tag::before{content:'';display:inline-block;width:5px;height:5px;background:var(--accent);border-radius:50%;}
+.sec-title{font-family:var(--condensed);font-size:clamp(1.7rem,3vw,2.3rem);font-weight:800;color:var(--text);line-height:1.1;margin-bottom:.6rem;letter-spacing:.01em;}
+.sec-title span{color:var(--blue);}
+.sec-sub{font-size:.87rem;color:var(--text-3);line-height:1.8;max-width:660px;}
+.sec-divider{width:36px;height:3px;background:var(--accent);margin:.8rem 0 1rem;}
+
+/* ── PRODUCTS CATALOG ── */
+#products{background:var(--bg);}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1px;background:var(--border);}
+.prod-card{background:var(--white);overflow:hidden;cursor:pointer;transition:box-shadow .2s;display:flex;flex-direction:column;}
+.prod-card:hover{box-shadow:0 6px 24px rgba(0,0,0,.1);position:relative;z-index:1;}
+.prod-card:hover .prod-img-inner img{transform:scale(1.04);}
+.prod-card:hover .prod-overlay{opacity:1;}
+.prod-img{aspect-ratio:1/1;overflow:hidden;background:var(--bg-2);display:flex;align-items:center;justify-content:center;position:relative;}
+.prod-img-inner{width:100%;height:100%;}
+.prod-img-inner img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease;}
+.prod-icon-bg{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;background:linear-gradient(135deg,var(--bg-2),var(--border));}
+.prod-icon-emoji{font-size:3rem;opacity:.35;}
+.prod-icon-label{font-size:.58rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mid);}
+.prod-overlay{position:absolute;inset:0;background:rgba(26,58,107,.75);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s;}
+.prod-overlay-btn{padding:.5rem 1.3rem;background:var(--accent);color:#fff;font-size:.63rem;font-weight:700;border:none;cursor:pointer;letter-spacing:.06em;text-transform:uppercase;}
+.prod-body{padding:1rem 1.2rem;border-top:1px solid var(--border);flex:1;display:flex;flex-direction:column;}
+.prod-label{font-size:.56rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:.25rem;}
+.prod-name{font-family:var(--condensed);font-size:1rem;font-weight:700;color:var(--text);margin-bottom:.3rem;line-height:1.2;}
+.prod-detail{font-size:.7rem;color:var(--text-3);line-height:1.55;flex:1;}
+.prod-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.7rem;padding-top:.7rem;border-top:1px solid var(--border);}
+.prod-moq{font-size:.6rem;font-weight:700;color:var(--green);background:rgba(5,150,105,.07);border:1px solid rgba(5,150,105,.18);padding:.15rem .55rem;letter-spacing:.04em;}
+.prod-arrow{font-size:.7rem;color:var(--blue);font-weight:700;}
+#extra-products{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1px;background:var(--border);}
+
+/* ── WHY CHOOSE US ── */
+#why{background:var(--white);}
+.why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin-top:2rem;}
+.why-card{background:var(--white);padding:2rem 1.5rem;border-top:3px solid transparent;transition:border-color .25s,box-shadow .25s;}
+.why-card:hover{border-top-color:var(--accent);box-shadow:0 4px 16px rgba(0,0,0,.06);}
+.why-icon{width:2.8rem;height:2.8rem;background:rgba(26,58,107,.07);border-left:3px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:1rem;}
+.why-title{font-family:var(--condensed);font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:.45rem;letter-spacing:.01em;}
+.why-desc{font-size:.73rem;color:var(--text-3);line-height:1.75;}
+
+/* ── ADVANTAGES BANNER ── */
+#advantages{background:var(--dark);padding:2.5rem 0;border-top:3px solid var(--accent);}
+.adv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;}
+.adv-item{padding:1.8rem 1.2rem;border-right:1px solid rgba(255,255,255,.07);text-align:center;}
+.adv-item:last-child{border-right:none;}
+.adv-num{font-family:var(--condensed);font-size:2.2rem;font-weight:800;color:var(--accent);line-height:1;margin-bottom:.35rem;}
+.adv-label{font-size:.65rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.1em;font-weight:600;}
+
+/* ── OUR WORKS / CASES ── */
+#works{background:var(--bg);}
+.works-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin-top:2rem;}
+.work-card{background:var(--white);overflow:hidden;position:relative;}
+.work-card:hover .work-img img{transform:scale(1.05);}
+.work-card:hover .work-img .work-icon-bg{transform:scale(1.04);}
+.work-img{aspect-ratio:4/3;overflow:hidden;background:var(--bg-2);display:flex;align-items:center;justify-content:center;}
+.work-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease;}
+.work-icon-bg{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;background:linear-gradient(135deg,var(--bg-2) 0%,#dde2ed 100%);transition:transform .5s ease;}
+.work-icon{font-size:3.5rem;opacity:.22;}
+.work-method-tag{font-size:.55rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mid);background:var(--white);padding:.15rem .6rem;border:1px solid var(--border);}
+.work-body{padding:.85rem 1.1rem;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);}
+.work-title{font-family:var(--condensed);font-size:.92rem;font-weight:700;color:var(--text);letter-spacing:.01em;}
+.work-tag{font-size:.56rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);background:rgba(26,58,107,.07);padding:.15rem .5rem;}
+
+/* ── CUSTOM ORDER ── */
+#custom-order{background:var(--white);}
+.order-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:2.5rem;position:relative;}
+.order-connector{position:absolute;top:1.9rem;left:10%;right:10%;height:2px;background:var(--border);z-index:0;}
+.order-connector-fill{position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(90deg,var(--blue),var(--accent));transform-origin:left;transform:scaleX(1);}
+.order-step{text-align:center;padding:0 .7rem;position:relative;z-index:1;}
+.step-num{width:3.5rem;height:3.5rem;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-family:var(--condensed);font-size:1.1rem;font-weight:800;border:3px solid var(--white);box-shadow:0 0 0 2px var(--blue);}
+.step-title{font-family:var(--condensed);font-size:.9rem;font-weight:700;color:var(--text);margin-bottom:.4rem;letter-spacing:.01em;}
+.step-desc{font-size:.7rem;color:var(--text-3);line-height:1.6;}
+.order-cta{margin-top:2.5rem;padding:2rem 2.5rem;background:var(--blue);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;border-left:5px solid var(--accent);}
+.order-cta-text h4{font-family:var(--condensed);font-size:1.2rem;font-weight:800;color:#fff;margin-bottom:.25rem;letter-spacing:.02em;}
+.order-cta-text p{font-size:.78rem;color:rgba(255,255,255,.7);}
+
+/* ── FACTORY / PRODUCTION SECTION ── */
+#factory{background:var(--dark);}
+.factory-header .sec-title{color:#fff;}
+.factory-header .sec-sub{color:rgba(255,255,255,.6);}
+.factory-header .sec-tag{background:var(--accent);}
+.factory-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.06);margin-top:2rem;}
+.factory-cell{background:var(--dark-3);padding:0;overflow:hidden;position:relative;}
+.factory-cell:first-child{grid-column:span 2;}
+.factory-cell-inner{aspect-ratio:16/9;background:linear-gradient(135deg,#1a2744 0%,#0d1b2a 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:2rem;}
+.factory-cell:first-child .factory-cell-inner{aspect-ratio:unset;height:300px;}
+.factory-icon{font-size:3rem;opacity:.3;}
+.factory-cell-label{font-size:.62rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.35);text-align:center;}
+.factory-cell-overlay{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,rgba(13,27,42,.9),transparent);padding:.8rem 1.1rem;}
+.factory-cell-title{font-family:var(--condensed);font-size:.88rem;font-weight:700;color:#fff;letter-spacing:.02em;}
+.factory-capability-list{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.06);margin-top:1px;}
+.factory-cap{background:var(--dark-3);padding:1.3rem 1.5rem;display:flex;align-items:flex-start;gap:.9rem;}
+.factory-cap-icon{font-size:1.5rem;opacity:.5;flex-shrink:0;line-height:1;}
+.factory-cap-text{}
+.factory-cap-title{font-size:.78rem;font-weight:700;color:#fff;margin-bottom:.2rem;}
+.factory-cap-desc{font-size:.68rem;color:rgba(255,255,255,.4);line-height:1.5;}
+
+/* ── ABOUT ── */
+#about{background:var(--bg);}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start;}
+.about-text p{font-size:.85rem;line-height:1.95;color:var(--text-2);margin-bottom:.9rem;}
+.about-caps{margin-top:1.5rem;padding:1.2rem 1.4rem;background:var(--white);border:1px solid var(--border);border-left:4px solid var(--blue);}
+.about-caps-title{font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:.7rem;}
+.caps-tags{display:flex;flex-wrap:wrap;gap:.4rem;}
+.caps-tag{font-size:.63rem;padding:.22rem .65rem;background:rgba(26,58,107,.06);color:var(--blue);font-weight:600;border:1px solid rgba(26,58,107,.12);}
+.about-stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin-top:1.5rem;}
+.about-stat{background:var(--white);padding:1.5rem;text-align:center;}
+.about-stat-num{font-family:var(--condensed);font-size:2.2rem;font-weight:800;color:var(--blue);line-height:1;}
+.about-stat-label{font-size:.58rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-3);margin-top:.3rem;font-weight:600;}
+.about-img-wrap{position:relative;}
+.about-img-frame{aspect-ratio:3/4;background:linear-gradient(135deg,var(--bg-2),#dde2ed);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.about-img-frame img{width:100%;height:100%;object-fit:cover;}
+.about-img-ph{text-align:center;color:var(--mid);font-size:.8rem;line-height:2.2;padding:2rem;}
+.about-badge{position:absolute;top:1.5rem;left:-1.5rem;background:var(--blue);color:#fff;padding:.9rem 1.3rem;font-family:var(--condensed);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;border-left:4px solid var(--accent);}
+
+/* ── OUR ADVANTAGES (DEDICATED SECTION) ── */
+#our-advantages{background:var(--white);border-top:1px solid var(--border);}
+.adv-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin-top:2rem;}
+.adv-card{background:var(--white);padding:1.8rem 1.5rem;border-bottom:3px solid transparent;transition:border-color .2s;}
+.adv-card:hover{border-bottom-color:var(--accent);}
+.adv-card-icon{font-size:1.8rem;margin-bottom:.9rem;display:block;}
+.adv-card-title{font-family:var(--condensed);font-size:.92rem;font-weight:700;color:var(--text);margin-bottom:.4rem;letter-spacing:.01em;}
+.adv-card-desc{font-size:.72rem;color:var(--text-3);line-height:1.7;}
+
+/* ── PRODUCT DETAIL PAGES ── */
+.prod-detail-page{display:none;position:fixed;inset:0;z-index:500;background:var(--white);overflow-y:auto;}
+.prod-detail-page.open{display:block;}
+.pdp-nav{background:var(--blue);padding:.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;}
+.pdp-back{display:flex;align-items:center;gap:.5rem;color:rgba(255,255,255,.8);font-size:.73rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;border:none;background:none;font-family:var(--sans);}
+.pdp-back:hover{color:#fff;}
+.pdp-back svg{width:14px;height:14px;}
+.pdp-title-nav{font-family:var(--condensed);font-size:1rem;font-weight:700;color:#fff;letter-spacing:.02em;}
+.pdp-body{max-width:1280px;margin:0 auto;padding:3rem 1.5rem;}
+.pdp-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start;}
+.pdp-images{display:flex;flex-direction:column;gap:1px;}
+.pdp-main-img{aspect-ratio:1/1;background:linear-gradient(135deg,var(--bg-2),#dde2ed);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.pdp-main-img img{width:100%;height:100%;object-fit:cover;}
+.pdp-img-ph{text-align:center;padding:3rem 2rem;color:var(--mid);}
+.pdp-img-ph .pdp-img-icon{font-size:5rem;opacity:.2;display:block;margin-bottom:1rem;}
+.pdp-img-ph p{font-size:.75rem;line-height:1.7;}
+.pdp-thumb-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);}
+.pdp-thumb{aspect-ratio:1/1;background:var(--bg-2);display:flex;align-items:center;justify-content:center;font-size:1.5rem;opacity:.3;cursor:pointer;}
+.pdp-info{}
+.pdp-cat-tag{display:inline-block;padding:.2rem .75rem;background:var(--blue);color:#fff;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.8rem;}
+.pdp-name{font-family:var(--condensed);font-size:2.2rem;font-weight:800;color:var(--text);line-height:1.05;margin-bottom:.8rem;letter-spacing:.01em;}
+.pdp-tagline{font-size:.88rem;color:var(--text-3);margin-bottom:1.5rem;line-height:1.7;}
+.pdp-spec-table{width:100%;border-collapse:collapse;margin-bottom:1.5rem;font-size:.8rem;}
+.pdp-spec-table tr{border-bottom:1px solid var(--border);}
+.pdp-spec-table tr:first-child{border-top:1px solid var(--border);}
+.pdp-spec-table td{padding:.75rem .8rem;vertical-align:top;}
+.pdp-spec-table td:first-child{width:140px;font-weight:700;color:var(--blue);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;background:var(--bg);white-space:nowrap;}
+.pdp-spec-table td:last-child{color:var(--text-2);}
+.pdp-section-title{font-size:.65rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);margin-bottom:.75rem;margin-top:1.5rem;display:flex;align-items:center;gap:.5rem;}
+.pdp-section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.pdp-options{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.5rem;}
+.pdp-option{padding:.25rem .75rem;border:1px solid var(--border);font-size:.7rem;font-weight:500;color:var(--text-2);cursor:pointer;transition:all .2s;}
+.pdp-option:hover,.pdp-option.sel{border-color:var(--blue);background:rgba(26,58,107,.05);color:var(--blue);}
+.pdp-process{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.8rem;}
+.pdp-process-step{display:flex;align-items:flex-start;gap:.75rem;padding:.6rem .8rem;background:var(--bg);}
+.pdp-process-num{width:24px;height:24px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:800;flex-shrink:0;}
+.pdp-process-text{font-size:.75rem;color:var(--text-2);line-height:1.5;}
+.pdp-process-text strong{color:var(--text);display:block;font-size:.72rem;margin-bottom:.1rem;}
+.pdp-cta-row{display:flex;gap:.7rem;flex-wrap:wrap;}
+.pdp-moq-badge{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .9rem;border:1px solid rgba(5,150,105,.25);background:rgba(5,150,105,.05);color:var(--green);font-size:.68rem;font-weight:700;margin-bottom:1.5rem;letter-spacing:.04em;}
+.pdp-moq-badge::before{content:'✓';font-size:.6rem;}
+
+/* ── CONTACT ── */
+#contact{background:var(--white);}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start;}
+.contact-company{margin-bottom:1.5rem;padding:1.2rem 1.5rem;background:var(--bg);border:1px solid var(--border);border-left:4px solid var(--blue);}
+.contact-company-name{font-family:var(--condensed);font-size:1rem;font-weight:800;color:var(--blue);margin-bottom:.2rem;letter-spacing:.02em;}
+.contact-company-sub{font-size:.7rem;color:var(--text-3);}
+.contact-list{list-style:none;display:flex;flex-direction:column;}
+.contact-list li{display:flex;gap:1rem;padding:.8rem 0;border-bottom:1px solid var(--border);align-items:flex-start;font-size:.82rem;}
+.contact-list li:first-child{border-top:1px solid var(--border);}
+.c-key{font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);min-width:85px;padding-top:3px;flex-shrink:0;}
+.c-val{color:var(--text-2);}
+.c-val a{color:var(--blue);font-weight:600;}
+.contact-form{display:flex;flex-direction:column;gap:.8rem;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+.fg{display:flex;flex-direction:column;gap:.3rem;}
+.fg label{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-3);}
+.fg input,.fg select,.fg textarea{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:.7rem .9rem;font-family:var(--sans);font-size:.82rem;outline:none;transition:border-color .2s;border-radius:var(--radius);}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--blue);background:var(--white);}
+.fg textarea{resize:vertical;min-height:100px;}
+.fg select{appearance:none;}
+.submit-btn{padding:.9rem 2rem;background:var(--accent);color:#fff;font-family:var(--sans);font-size:.75rem;font-weight:700;border:none;cursor:pointer;transition:background .2s;align-self:flex-start;text-transform:uppercase;letter-spacing:.06em;}
+.submit-btn:hover{background:var(--accent-hover);}
+.form-success{display:none;padding:.9rem;background:rgba(5,150,105,.08);border:1px solid rgba(5,150,105,.25);color:var(--green);font-size:.78rem;}
+
+/* ── FOOTER ── */
+footer{background:var(--dark);border-top:4px solid var(--blue);}
+.footer-top{max-width:1280px;margin:0 auto;padding:3rem 1.5rem;display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr;gap:3rem;}
+.footer-logo-name{font-family:var(--condensed);font-size:1.2rem;font-weight:800;color:#fff;margin-bottom:.25rem;letter-spacing:.02em;}
+.footer-logo-sub{font-size:.56rem;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.12em;font-weight:600;}
+.footer-desc{font-size:.73rem;color:rgba(255,255,255,.38);line-height:1.85;margin-top:.9rem;max-width:260px;}
+.f-col-title{font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:rgba(255,255,255,.4);margin-bottom:.9rem;}
+.f-links{list-style:none;display:flex;flex-direction:column;gap:.45rem;}
+.f-links a{font-size:.73rem;color:rgba(255,255,255,.4);transition:color .2s;}
+.f-links a:hover{color:rgba(255,255,255,.85);}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.05);max-width:1280px;margin:0 auto;padding:1.2rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;}
+.footer-copy{font-size:.62rem;color:rgba(255,255,255,.25);}
+.footer-bottom-links{display:flex;gap:1.5rem;list-style:none;}
+.footer-bottom-links a{font-size:.62rem;color:rgba(255,255,255,.25);transition:color .2s;}
+.footer-bottom-links a:hover{color:rgba(255,255,255,.7);}
+
+/* ── ADMIN ── */
+#admin-login{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.93);align-items:center;justify-content:center;}
+#admin-login.open{display:flex;}
+.login-box{background:#fff;padding:2.5rem;max-width:380px;width:90%;text-align:center;}
+.login-logo{font-family:var(--condensed);font-size:1.1rem;font-weight:800;color:var(--blue);margin-bottom:1.5rem;letter-spacing:.05em;}
+.login-label{font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);margin-bottom:.4rem;text-align:left;display:block;}
+.login-input{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:.75rem .9rem;font-family:var(--sans);font-size:.85rem;outline:none;margin-bottom:.8rem;}
+.login-input:focus{border-color:var(--blue);}
+.login-btn{width:100%;padding:.85rem;background:var(--blue);color:#fff;border:none;cursor:pointer;font-family:var(--sans);font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;}
+.login-error{color:#DC2626;font-size:.72rem;margin-top:.5rem;display:none;}
+#admin-panel{display:none;position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.9);overflow-y:auto;}
+.admin-inner{max-width:980px;margin:0 auto;padding:2rem;}
+.admin-header{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 0;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:1.8rem;}
+.admin-title{font-family:var(--condensed);font-size:1.4rem;font-weight:800;color:#fff;letter-spacing:.04em;}
+.admin-close{background:none;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);cursor:pointer;padding:.45rem .9rem;font-size:.65rem;text-transform:uppercase;letter-spacing:.06em;}
+.admin-tabs{display:flex;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:1.8rem;}
+.admin-tab{padding:.7rem 1.5rem;cursor:pointer;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.35);border-bottom:2px solid transparent;background:none;border-left:none;border-top:none;border-right:none;transition:all .2s;font-family:var(--sans);}
+.admin-tab.active{color:#fff;border-bottom-color:var(--accent);}
+.admin-tab-content{display:none;}.admin-tab-content.active{display:block;}
+.upload-form{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);padding:1.8rem;margin-bottom:1.5rem;}
+.upload-title{font-family:var(--condensed);font-size:1.05rem;font-weight:800;color:#fff;margin-bottom:1.3rem;letter-spacing:.04em;}
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;}
+.af{display:flex;flex-direction:column;gap:.3rem;}
+.af label{font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.35);}
+.af input,.af select,.af textarea{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;padding:.7rem .85rem;font-family:var(--sans);font-size:.82rem;outline:none;}
+.af input:focus,.af select:focus,.af textarea:focus{border-color:var(--accent);}
+.af textarea{resize:vertical;min-height:75px;}.af.full{grid-column:1/-1;}
+.img-area{border:2px dashed rgba(255,255,255,.12);padding:2.2rem;text-align:center;cursor:pointer;position:relative;overflow:hidden;grid-column:1/-1;transition:border-color .2s;}
+.img-area:hover{border-color:var(--accent);}
+.img-area input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-hint{font-size:.68rem;color:rgba(255,255,255,.25);margin-top:.4rem;line-height:1.7;}
+.upload-preview{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem;}
+.preview-img{width:70px;height:70px;object-fit:cover;border:1px solid rgba(255,255,255,.15);}
+.admin-save-btn{margin-top:1.2rem;padding:.75rem 2rem;background:var(--accent);color:#fff;border:none;cursor:pointer;font-family:var(--sans);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;}
+.admin-save-btn:hover{background:var(--accent-hover);}
+.admin-list{display:flex;flex-direction:column;gap:1px;}
+.admin-row{display:flex;align-items:center;gap:1.2rem;background:rgba(255,255,255,.04);padding:.9rem 1.2rem;border:1px solid rgba(255,255,255,.07);}
+.admin-row:hover{border-color:rgba(255,255,255,.15);}
+.admin-thumb{width:54px;height:54px;object-fit:cover;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);flex-shrink:0;}
+.admin-meta{flex:1;}
+.admin-pname{font-size:.92rem;font-weight:600;color:#fff;}
+.admin-pcat{font-size:.58rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.35);margin-top:.15rem;}
+.admin-del{background:none;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.35);padding:.35rem .7rem;cursor:pointer;font-size:.6rem;letter-spacing:.04em;}
+.admin-del:hover{border-color:#DC2626;color:#DC2626;}
+.settings-sec{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);padding:1.5rem;margin-bottom:1.2rem;}
+.settings-title{font-family:var(--condensed);font-size:.9rem;font-weight:800;color:#fff;margin-bottom:1.2rem;text-transform:uppercase;letter-spacing:.08em;}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;}
+
+/* ── MODAL (admin products) ── */
+#product-modal{display:none;position:fixed;inset:0;z-index:998;background:rgba(0,0,0,.82);align-items:center;justify-content:center;}
+#product-modal.open{display:flex;}
+.modal-box{background:#fff;max-width:760px;width:90%;max-height:86vh;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;position:relative;overflow:hidden;}
+.modal-img{background:var(--bg-2);}
+.modal-img img{width:100%;height:100%;object-fit:cover;display:block;}
+.modal-body{padding:2rem;}
+.modal-cat{font-size:.58rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin-bottom:.5rem;}
+.modal-name{font-family:var(--condensed);font-size:1.5rem;font-weight:800;color:var(--text);margin-bottom:.9rem;line-height:1.1;}
+.modal-desc{font-size:.8rem;line-height:1.85;color:var(--text-3);margin-bottom:1.2rem;}
+.modal-detail{font-size:.75rem;color:var(--text-2);margin-bottom:.35rem;}
+.modal-detail strong{color:var(--blue);}
+.modal-close{position:absolute;top:.8rem;right:.8rem;background:rgba(0,0,0,.07);border:none;color:var(--text);cursor:pointer;width:2rem;height:2rem;font-size:.9rem;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:rgba(0,0,0,.14);}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:2000;background:var(--dark);color:#fff;padding:.9rem 1.4rem;font-size:.75rem;font-weight:600;transform:translateY(80px);opacity:0;transition:all .3s;border-left:4px solid var(--accent);}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* ── OEM / PRIVATE LABEL SECTION ── */
+#oem-section{background:var(--blue);padding:4.5rem 0;}
+.oem-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:4rem;align-items:center;}
+.oem-left .sec-tag{background:var(--accent);}
+.oem-left .sec-title{color:#fff;}
+.oem-left .sec-title span{color:#FCD34D;}
+.oem-left .sec-sub{color:rgba(255,255,255,.7);}
+.oem-left .sec-divider{background:var(--accent);}
+.oem-service-list{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-top:1.5rem;}
+.oem-service-item{display:flex;align-items:center;gap:.6rem;font-size:.78rem;color:rgba(255,255,255,.85);padding:.5rem .7rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);}
+.oem-service-item::before{content:'✓';color:#FCD34D;font-weight:700;font-size:.65rem;flex-shrink:0;}
+.oem-right{display:flex;flex-direction:column;gap:.8rem;}
+.oem-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:1.3rem 1.5rem;border-left:3px solid var(--accent);}
+.oem-card-title{font-family:var(--condensed);font-size:.92rem;font-weight:700;color:#fff;margin-bottom:.35rem;letter-spacing:.01em;}
+.oem-card-desc{font-size:.73rem;color:rgba(255,255,255,.6);line-height:1.65;}
+.oem-cta{margin-top:2rem;display:flex;gap:.7rem;flex-wrap:wrap;}
+
+/* ── CLIENT TYPES SECTION ── */
+#clients{background:var(--bg);border-top:1px solid var(--border);}
+.clients-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin-top:2rem;}
+.client-card{background:var(--white);padding:1.8rem 1.5rem;text-align:center;border-bottom:3px solid transparent;transition:border-color .22s,box-shadow .22s;}
+.client-card:hover{border-bottom-color:var(--blue);box-shadow:0 4px 16px rgba(0,0,0,.07);}
+.client-icon{font-size:2.2rem;margin-bottom:.8rem;display:block;line-height:1;}
+.client-title{font-family:var(--condensed);font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:.4rem;letter-spacing:.01em;}
+.client-desc{font-size:.7rem;color:var(--text-3);line-height:1.7;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){
+  .hero-inner{grid-template-columns:1fr;gap:2.5rem;}
+  .hero-right{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;}
+  .why-grid{grid-template-columns:repeat(2,1fr);}
+  .adv-cards{grid-template-columns:repeat(2,1fr);}
+  .factory-grid{grid-template-columns:1fr 1fr;}
+  .factory-cell:first-child{grid-column:span 2;}
+  .factory-capability-list{grid-template-columns:repeat(2,1fr);}
+  .pdp-grid{grid-template-columns:1fr;}
+  .footer-top{grid-template-columns:1fr 1fr;}
+  .oem-grid{grid-template-columns:1fr;}
+  .clients-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:768px){
+  .hero-right{grid-template-columns:1fr;}
+  .nav-links{display:none;}
+  .works-grid{grid-template-columns:1fr 1fr;}
+  .order-steps{grid-template-columns:1fr 1fr;gap:1.5rem;}
+  .order-connector{display:none;}
+  .about-grid,.contact-grid{grid-template-columns:1fr;}
+  .adv-grid{grid-template-columns:1fr 1fr;}
+  .factory-grid,.factory-capability-list{grid-template-columns:1fr;}
+  .factory-cell:first-child{grid-column:span 1;}
+  .adv-cards{grid-template-columns:1fr 1fr;}
+  .footer-top{grid-template-columns:1fr 1fr;}
+  .hero-stats{grid-template-columns:repeat(2,1fr);}
+  .oem-service-list{grid-template-columns:1fr;}
+  .clients-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <span class="topbar-item"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg><strong>Guangzhou, China</strong> — Factory Direct Supplier</span>
+    <span class="topbar-dot"></span>
+    <span class="topbar-item">✉ <strong>Email:</strong> <span id="contact-email-top" style="color:rgba(255,255,255,.85);">info@qihang-apparel.com</span></span>
+    <span class="topbar-dot"></span>
+    <span class="topbar-item">💬 <strong>WhatsApp:</strong> <span id="contact-phone-top" style="color:rgba(255,255,255,.85);">+86 138 0000 0000</span></span>
+    <span class="topbar-dot"></span>
+    <span class="topbar-item" style="color:#FCD34D;font-weight:600;">MOQ from 1 pc · 7–10 day production · 30+ countries</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#hero" class="nav-logo-wrap">
+      <div class="nav-logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29l-1.43-1.43z"/></svg>
+      </div>
+      <div class="nav-logo-text">
+        <div class="nav-logo-name">Qihang Apparel</div>
+        <div class="nav-logo-sub">OEM · ODM · Custom Manufacturer · Guangzhou</div>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#products">Products</a></li>
+      <li><a href="#oem-section">OEM / Private Label</a></li>
+      <li><a href="#clients">Who We Serve</a></li>
+      <li><a href="#custom-order">Custom Order</a></li>
+      <li><a href="#factory">Factory</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+        <div class="lang-div"></div>
+        <button class="lang-btn" id="btn-zh" onclick="setLang('zh')">中文</button>
+      </div>
+      <a href="#contact" class="nav-quote" data-en="Get a Quote" data-zh="立即询价">Get a Quote</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero-accent-bar"></div>
+<section id="hero">
+  <div class="hero-bg-lines"></div>
+  <div class="hero-grid-pattern"></div>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-eyebrow" data-en="✓ Factory Direct · Accepting New B2B Orders" data-zh="✓ 工厂直供 · 正在接受B2B订单">✓ Factory Direct · Accepting New B2B Orders</div>
+      <h1 class="hero-h1">
+        <span class="line1" data-en="Custom Apparel" data-zh="定制服装">Custom Apparel</span>
+        <span class="line2" data-en="Manufacturer in China" data-zh="中国制造商">Manufacturer in China</span>
+        <span class="line3" data-en="Bulk T-Shirt · Hoodie · Uniform Supplier · OEM / ODM" data-zh="批量T恤 · 卫衣 · 制服供应商 · OEM / ODM">Bulk T-Shirt · Hoodie · Uniform Supplier · OEM / ODM</span>
+      </h1>
+      <div class="hero-tags">
+        <span class="hero-tag" data-en="T-Shirts" data-zh="T恤">T-Shirts</span>
+        <span class="hero-tag" data-en="Hoodies" data-zh="卫衣">Hoodies</span>
+        <span class="hero-tag" data-en="Uniforms" data-zh="制服">Uniforms</span>
+        <span class="hero-tag" data-en="Workwear" data-zh="工作服">Workwear</span>
+        <span class="hero-tag" data-en="Sportswear" data-zh="运动服">Sportswear</span>
+        <span class="hero-tag" data-en="Event Clothing" data-zh="活动服装">Event Clothing</span>
+        <span class="hero-tag" data-en="Custom Logo" data-zh="定制Logo">Custom Logo</span>
+      </div>
+      <p class="hero-desc" data-en="Guangzhou Qihang Garment Trading Co., Ltd. — Nearly 10 years of experience in custom apparel production. OEM / ODM manufacturing based on your design, logo, or artwork. Factory-direct pricing, low MOQ, fast delivery, and worldwide shipping to 30+ countries." data-zh="广州起航服装贸易有限公司 — 近10年定制服装生产经验，支持OEM/ODM生产，工厂直供价格，低起订量，快速交货，发货至全球30+国家。">Guangzhou Qihang Garment Trading Co., Ltd. — Nearly 10 years of experience in custom apparel production. OEM / ODM manufacturing based on your design, logo, or artwork. Factory-direct pricing, low MOQ, fast delivery, and worldwide shipping to 30+ countries.</p>
+      <div class="hero-btns">
+        <a href="#contact" class="btn-accent" data-en="Get a Free Quote →" data-zh="获取免费报价 →">Get a Free Quote →</a>
+        <a href="#contact" class="btn-white-outline" data-en="Send Your Design" data-zh="发送您的设计">Send Your Design</a>
+        <a href="#custom-order" class="btn-white-outline" data-en="How to Order" data-zh="如何下单">How to Order</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-num">~10</div><div class="hero-stat-label" data-en="Years Exp." data-zh="年经验">Years Exp.</div></div>
+        <div class="hero-stat"><div class="hero-stat-num">500+</div><div class="hero-stat-label" data-en="Clients" data-zh="客户">Clients</div></div>
+        <div class="hero-stat"><div class="hero-stat-num">30+</div><div class="hero-stat-label" data-en="Countries" data-zh="国家">Countries</div></div>
+        <div class="hero-stat"><div class="hero-stat-num">1pc</div><div class="hero-stat-label" data-en="Min. Order" data-zh="起订量">Min. Order</div></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-info-card">
+        <div class="hero-info-card-title" data-en="We Manufacture" data-zh="我们生产">We Manufacture</div>
+        <ul>
+          <li data-en="Custom T-Shirts (Screen Print / Embroidery / DTG)" data-zh="定制T恤（丝印/刺绣/数码直喷）">Custom T-Shirts (Screen Print / Embroidery / DTG)</li>
+          <li data-en="Custom Hoodies & Sweatshirts" data-zh="定制卫衣及运动衫">Custom Hoodies & Sweatshirts</li>
+          <li data-en="Uniforms & Corporate Workwear" data-zh="制服及企业工作服">Uniforms & Corporate Workwear</li>
+          <li data-en="Event & Promotional Clothing" data-zh="活动及促销服装">Event & Promotional Clothing</li>
+          <li data-en="Sportswear & Gym Wear" data-zh="运动服及健身服">Sportswear & Gym Wear</li>
+          <li data-en="Custom Logo Apparel — OEM / ODM" data-zh="定制Logo服装 — OEM/ODM">Custom Logo Apparel — OEM / ODM</li>
+        </ul>
+      </div>
+      <div class="hero-info-card">
+        <div class="hero-info-card-title" data-en="Production Specs" data-zh="生产规格">Production Specs</div>
+        <ul>
+          <li data-en="MOQ: From 1 piece (bulk discounts available)" data-zh="起订量：1件起（量大享优惠）">MOQ: From 1 piece (bulk discounts available)</li>
+          <li data-en="Lead time: 3–5 days after sample approval" data-zh="交货期：确认样品后3–5天">Lead time: 3–5 days after sample approval</li>
+          <li data-en="Sampling time: 5–7 business days" data-zh="打样：5–7个工作日">Sampling time: 5–7 business days</li>
+          <li data-en="Shipping: Worldwide · DDP available" data-zh="运输：全球发货 · 支持DDP">Shipping: Worldwide · DDP available</li>
+          <li data-en="Design support: Free artwork assistance" data-zh="设计支持：免费图稿协助">Design support: Free artwork assistance</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="section-wrap">
+    <div class="sec-header">
+      <span class="sec-tag" data-en="Our Products" data-zh="产品范围">Our Products</span>
+      <h2 class="sec-title" data-en="Custom Apparel <span>Product Catalogue</span>" data-zh="定制服装<span>产品目录</span>">Custom Apparel <span>Product Catalogue</span></h2>
+      <div class="sec-divider"></div>
+      <p class="sec-sub" data-en="We manufacture all types of custom garments for B2B clients — companies, brands, schools, gyms, event organisers, and wholesalers. Click any product for full specifications." data-zh="我们为B2B客户生产各类定制服装，包括企业、品牌、学校、健身房、活动组织及批发商。点击任意产品查看完整规格。">We manufacture all types of custom garments for B2B clients — companies, brands, schools, gyms, event organisers, and wholesalers. Click any product for full specifications.</p>
+    </div>
+    <div class="prod-grid">
+      <div class="prod-card" onclick="openProductDetail('tshirt')">
+        <div class="prod-img"><div class="prod-icon-bg"><div class="prod-icon-emoji">👕</div><div class="prod-icon-label">T-Shirt</div></div><div class="prod-overlay"><div class="prod-overlay-btn" data-en="View Details" data-zh="查看详情">View Details</div></div></div>
+        <div class="prod-body">
+          <p class="prod-label" data-en="Best Seller" data-zh="热销">Best Seller</p>
+          <h3 class="prod-name" data-en="Custom T-Shirts" data-zh="定制T恤">Custom T-Shirts</h3>
+          <p class="prod-detail" data-en="100% cotton / blended · Screen print · Embroidery · DTG · Heat transfer · Sublimation. Round neck, V-neck, polo, long sleeve available." data-zh="纯棉/混纺 · 丝印 · 刺绣 · 数码直喷 · 热转印 · 升华。圆领、V领、Polo、长袖均可。">100% cotton / blended · Screen print · Embroidery · DTG · Heat transfer · Sublimation.</p>
+          <div class="prod-footer"><span class="prod-moq" data-en="From 1 piece" data-zh="1件起订">From 1 piece</span><span class="prod-arrow">→</span></div>
+        </div>
+      </div>
+      <div class="prod-card" onclick="openProductDetail('hoodie')">
+        <div class="prod-img"><div class="prod-icon-bg"><div class="prod-icon-emoji">🧥</div><div class="prod-icon-label">Hoodie</div></div><div class="prod-overlay"><div class="prod-overlay-btn" data-en="View Details" data-zh="查看详情">View Details</div></div></div>
+        <div class="prod-body">
+          <p class="prod-label" data-en="Popular" data-zh="热门">Popular</p>
+          <h3 class="prod-name" data-en="Custom Hoodies" data-zh="定制卫衣">Custom Hoodies</h3>
+          <p class="prod-detail" data-en="Heavyweight fleece · Pullover & zip-up · Custom print & embroidery. 320–400gsm options. Kangaroo pocket, drawstring, ribbed cuffs." data-zh="重磅抓绒 · 套头/拉链款 · 定制印花及刺绣。320–400克可选。袋鼠口袋、抽绳、罗纹袖口。">Heavyweight fleece · Pullover & zip-up · Custom print & embroidery. 320–400gsm options.</p>
+          <div class="prod-footer"><span class="prod-moq" data-en="From 1 piece" data-zh="1件起订">From 1 piece</span><span class="prod-arrow">→</span></div>
+        </div>
+      </div>
+      <div class="prod-card" onclick="openProductDetail('uniform')">
+        <div class="prod-img"><div class="prod-icon-bg"><div class="prod-icon-emoji">🏢</div><div class="prod-icon-label">Uniform</div></div><div class="prod-overlay"><div class="prod-overlay-btn" data-en="View Details" data-zh="查看详情">View Details</div></div></div>
+        <div class="prod-body">
+          <p class="prod-label" data-en="Corporate" data-zh="企业">Corporate</p>
+          <h3 class="prod-name" data-en="Uniforms & Workwear" data-zh="制服/工作服">Uniforms & Workwear</h3>
+          <p class="prod-detail" data-en="Corporate staff uniforms · Restaurant & hospitality · Construction workwear · Custom logo & name badges. Durable fabrics." data-zh="企业员工制服 · 餐饮及酒店 · 工程工作服 · 定制Logo及名牌。耐用面料。">Corporate staff uniforms · Restaurant & hospitality · Custom logo & name badges.</p>
+          <div class="prod-footer"><span class="prod-moq" data-en="Bulk orders welcome" data-zh="欢迎批量订单">Bulk orders welcome</span><span class="prod-arrow">→</span></div>
+        </div>
+      </div>
+      <div class="prod-card" onclick="openProductDetail('event')">
+        <div class="prod-img"><div class="prod-icon-bg"><div class="prod-icon-emoji">🎽</div><div class="prod-icon-label">Event</div></div><div class="prod-overlay"><div class="prod-overlay-btn" data-en="View Details" data-zh="查看详情">View Details</div></div></div>
+        <div class="prod-body">
+          <p class="prod-label" data-en="Events" data-zh="活动">Events</p>
+          <h3 class="prod-name" data-en="Event Clothing" data-zh="活动服装">Event Clothing</h3>
+          <p class="prod-detail" data-en="Run events · Festivals · Team building · Promotional shirts. Fast bulk production. Rush orders accepted for time-sensitive events." data-zh="跑步活动 · 节日活动 · 团建 · 促销T恤。快速批量生产，接受加急订单。">Run events · Festivals · Team building · Promotional shirts. Rush orders accepted.</p>
+          <div class="prod-footer"><span class="prod-moq" data-en="From 1 piece" data-zh="1件起订">From 1 piece</span><span class="prod-arrow">→</span></div>
+        </div>
+      </div>
+      <div class="prod-card" onclick="openProductDetail('sport')">
+        <div class="prod-img"><div class="prod-icon-bg"><div class="prod-icon-emoji">⚽</div><div class="prod-icon-label">Sportswear</div></div><div class="prod-overlay"><div class="prod-overlay-btn" data-en="View Details" data-zh="查看详情">View Details</div></div></div>
+        <div class="prod-body">
+          <p class="prod-label" data-en="Sports" data-zh="运动">Sports</p>
+          <h3 class="prod-name" data-en="Sportswear" data-zh="运动服">Sportswear</h3>
+          <p class="prod-detail" data-en="Gym wear · Team jerseys · Athletic tops · Compression wear. Performance fabrics: polyester, spandex, moisture-wicking." data-zh="健身服 · 运动球衣 · 运动T恤 · 压缩衣。性能面料：涤纶、弹力纤维、速干。">Gym wear · Team jerseys · Athletic tops. Performance & moisture-wicking fabrics.</p>
+          <div class="prod-footer"><span class="prod-moq" data-en="From 1 piece" data-zh="1件起订">From 1 piece</span><span class="prod-arrow">→</span></div>
+        </div>
+      </div>
+      <div class="prod-card" onclick="openProductDetail('promo')">
+        <div class="prod-img"><div class="prod-icon-bg"><div class="prod-icon-emoji">🎁</div><div class="prod-icon-label">Promo</div></div><div class="prod-overlay"><div class="prod-overlay-btn" data-en="View Details" data-zh="查看详情">View Details</div></div></div>
+        <div class="prod-body">
+          <p class="prod-label" data-en="Promo" data-zh="促销">Promo</p>
+          <h3 class="prod-name" data-en="Promotional Apparel" data-zh="促销服装">Promotional Apparel</h3>
+          <p class="prod-detail" data-en="Brand merch · Giveaway shirts · Corporate gifts · Custom logo clothing. Great for marketing campaigns and brand building." data-zh="品牌周边 · 赠品T恤 · 企业礼品 · Logo服装。适合营销活动和品牌建设。">Brand merch · Giveaway shirts · Corporate gifts · Custom logo clothing.</p>
+          <div class="prod-footer"><span class="prod-moq" data-en="From 1 piece" data-zh="1件起订">From 1 piece</span><span class="prod-arrow">→</span></div>
+        </div>
+      </div>
+      <div class="prod-card" onclick="openProductDetail('oem')">
+        <div class="prod-img"><div class="prod-icon-bg"><div class="prod-icon-emoji">🏷️</div><div class="prod-icon-label">OEM / ODM</div></div><div class="prod-overlay"><div class="prod-overlay-btn" data-en="View Details" data-zh="查看详情">View Details</div></div></div>
+        <div class="prod-body">
+          <p class="prod-label" data-en="OEM / ODM" data-zh="OEM/ODM">OEM / ODM</p>
+          <h3 class="prod-name" data-en="Custom Logo Clothing" data-zh="定制Logo服装">Custom Logo Clothing</h3>
+          <p class="prod-detail" data-en="Private label · Your logo · Your brand · Full OEM production. Woven labels, hang tags, custom packaging available. For brands & wholesalers." data-zh="私标 · 您的Logo · 您的品牌 · 完整OEM生产。可做织标、吊牌、定制包装，适合品牌商及批发商。">Private label · Your logo · Your brand · Full OEM production with custom packaging.</p>
+          <div class="prod-footer"><span class="prod-moq" data-en="From 1 piece" data-zh="1件起订">From 1 piece</span><span class="prod-arrow">→</span></div>
+        </div>
+      </div>
+    </div>
+    <div id="extra-products"></div>
+    <div style="margin-top:2rem;text-align:center;">
+      <a href="#contact" class="btn-accent" data-en="Request a Quote for Your Product →" data-zh="获取产品报价 →">Request a Quote for Your Product →</a>
+    </div>
+  </div>
+</section>
+
+<!-- OEM / PRIVATE LABEL SECTION -->
+<section id="oem-section">
+  <div class="section-wrap">
+    <div class="oem-grid">
+      <div class="oem-left">
+        <span class="sec-tag">OEM / Private Label</span>
+        <h2 class="sec-title" style="margin-top:.7rem;">We Build Your <span>Brand</span><br>From Scratch</h2>
+        <div class="sec-divider"></div>
+        <p class="sec-sub">Full OEM and ODM manufacturing for clothing brands, startups, and private label buyers worldwide. Your brand, your labels, your packaging — produced in Guangzhou at factory-direct pricing.</p>
+        <div class="oem-service-list">
+          <div class="oem-service-item">OEM Production</div>
+          <div class="oem-service-item">ODM Production</div>
+          <div class="oem-service-item">Private Label</div>
+          <div class="oem-service-item">Custom Logo</div>
+          <div class="oem-service-item">Woven Labels</div>
+          <div class="oem-service-item">Hang Tags</div>
+          <div class="oem-service-item">Tech Pack Support</div>
+          <div class="oem-service-item">Custom Packaging</div>
+          <div class="oem-service-item">Bulk Manufacturing</div>
+          <div class="oem-service-item">Low MOQ</div>
+          <div class="oem-service-item">Sample Support</div>
+          <div class="oem-service-item">Worldwide Shipping</div>
+        </div>
+        <div class="oem-cta">
+          <a href="#contact" class="btn-accent" data-en="Start OEM Order →" data-zh="开始OEM订单 →">Start OEM Order →</a>
+          <a href="#contact" class="btn-white-outline">Send Your Tech Pack</a>
+        </div>
+      </div>
+      <div class="oem-right">
+        <div class="oem-card">
+          <div class="oem-card-title">OEM Production</div>
+          <div class="oem-card-desc">You provide the design, specifications or tech pack — we handle full production. Screen print, embroidery, DTG and sublimation all supported. Custom label and packaging included.</div>
+        </div>
+        <div class="oem-card">
+          <div class="oem-card-title">ODM Production</div>
+          <div class="oem-card-desc">No design? No problem. Share your concept or reference — our team develops the product from scratch with your brand applied. Ideal for new brands entering the market.</div>
+        </div>
+        <div class="oem-card">
+          <div class="oem-card-title">Private Label</div>
+          <div class="oem-card-desc">Your logo on our base styles. Select from our catalogue of T-shirts, hoodies, and uniforms — we add your branding, labels and packaging. Fast turnaround, low MOQ.</div>
+        </div>
+        <div class="oem-card">
+          <div class="oem-card-title">Startup Brand Support</div>
+          <div class="oem-card-desc">New to apparel? We support startup brands from sample stage to full bulk. Small minimum orders accepted. Free design mockup before sampling.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLIENT TYPES / WHO WE SERVE -->
+<section id="clients">
+  <div class="section-wrap">
+    <div class="sec-header">
+      <span class="sec-tag">Who We Serve</span>
+      <h2 class="sec-title">We Produce For <span>All B2B Clients</span></h2>
+      <div class="sec-divider"></div>
+      <p class="sec-sub">From startups to established brands, event organisers to corporate procurement teams — we handle custom apparel production for any B2B requirement.</p>
+    </div>
+    <div class="clients-grid">
+      <div class="client-card"><span class="client-icon">🏢</span><div class="client-title">Companies & Corporates</div><p class="client-desc">Staff uniforms, company event shirts, branded workwear, corporate gifts and promotional clothing.</p></div>
+      <div class="client-card"><span class="client-icon">🎽</span><div class="client-title">Clothing Brands</div><p class="client-desc">OEM/ODM production for established and emerging fashion brands. Full private label with your tags.</p></div>
+      <div class="client-card"><span class="client-icon">🎪</span><div class="client-title">Event Organisers</div><p class="client-desc">Bulk event T-shirts, volunteer shirts, festival clothing and team uniforms. Fast turnaround for deadlines.</p></div>
+      <div class="client-card"><span class="client-icon">🏫</span><div class="client-title">Schools & Universities</div><p class="client-desc">Custom school uniforms, club shirts, graduation apparel and sports team clothing. Low MOQ available.</p></div>
+      <div class="client-card"><span class="client-icon">💪</span><div class="client-title">Gyms & Sports Teams</div><p class="client-desc">Performance sportswear, gym uniforms, team jerseys and branded activewear in bulk quantities.</p></div>
+      <div class="client-card"><span class="client-icon">🛒</span><div class="client-title">E-commerce Sellers</div><p class="client-desc">Private label apparel for Amazon, Shopify and online brands. Consistent quality for repeat orders.</p></div>
+      <div class="client-card"><span class="client-icon">📦</span><div class="client-title">Wholesalers</div><p class="client-desc">Bulk blank or printed apparel for distribution. Competitive factory pricing for large volume orders.</p></div>
+      <div class="client-card"><span class="client-icon">🚀</span><div class="client-title">Startup Brands</div><p class="client-desc">Low MOQ production for new brands. Sample support, free mockups, and full OEM branding available.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY CHOOSE US -->
+<section id="why">
+  <div class="section-wrap">
+    <div class="sec-header">
+      <span class="sec-tag" data-en="Why Choose Us" data-zh="为什么选择我们">Why Choose Us</span>
+      <h2 class="sec-title" data-en="Why Work With <span>Qihang Apparel</span>" data-zh="为什么选择<span>起航服装</span>">Why Work With <span>Qihang Apparel</span></h2>
+      <div class="sec-divider"></div>
+      <p class="sec-sub" data-en="We are a direct supplier based in Guangzhou, China — the world's largest garment manufacturing hub. Our clients include companies, brands, schools, gyms, event organisers and e-commerce sellers from the USA, Europe, Australia and Southeast Asia." data-zh="我们是位于广州的直营供应商——全球最大的服装生产中心。客户包括来自美国、欧洲、澳大利亚和东南亚的企业、品牌、学校、健身房、活动组织及电商卖家。">We are a direct supplier based in Guangzhou, China — the world's largest garment manufacturing hub. Our clients include companies, brands, schools, gyms, event organisers and e-commerce sellers worldwide.</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-card"><div class="why-icon">🏭</div><h4 class="why-title" data-en="~10 Years Experience" data-zh="近10年经验">~10 Years Experience</h4><p class="why-desc" data-en="Nearly 10 years in custom apparel production. We understand factory processes, quality standards and what overseas buyers need." data-zh="近10年定制服装生产经验，深谙工厂流程、品质标准及海外采购商需求。">Nearly 10 years in custom apparel production. We know what overseas buyers need.</p></div>
+      <div class="why-card"><div class="why-icon">💰</div><h4 class="why-title" data-en="Factory Direct Price" data-zh="工厂直供价格">Factory Direct Price</h4><p class="why-desc" data-en="We work directly with stable cooperative factories in Guangzhou. No middlemen. You get factory-level pricing with better quality control." data-zh="与广州稳定合作工厂直接对接，无中间商，工厂级别价格，品质更有保障。">Work directly with factories. No middlemen — factory-level pricing guaranteed.</p></div>
+      <div class="why-card"><div class="why-icon">📦</div><h4 class="why-title" data-en="Low MOQ Available" data-zh="低起订量">Low MOQ Available</h4><p class="why-desc" data-en="Start from 1 piece. No large minimum orders required. Ideal for startups, small brands, sample orders and test runs before scaling." data-zh="最低1件起订，无需大批量，适合初创品牌、试单及扩大规模前的测试。">Start from 1 piece. Ideal for startups, small brands and test orders before scaling.</p></div>
+      <div class="why-card"><div class="why-icon">⚡</div><h4 class="why-title" data-en="Fast Sampling & Production" data-zh="快速打样生产">Fast Sampling & Production</h4><p class="why-desc" data-en="Sample ready in 5–7 days. Bulk production starts within 3–5 days of sample approval. Rush orders accepted. Deadlines matter to us." data-zh="5–7天出样品，确认样品后3–5天开始批量生产，接受加急订单，我们重视您的交货期。">Sample in 5–7 days. Bulk production in 3–5 days after approval. Rush orders welcome.</p></div>
+      <div class="why-card"><div class="why-icon">🎨</div><h4 class="why-title" data-en="Custom Design Support" data-zh="定制设计支持">Custom Design Support</h4><p class="why-desc" data-en="Send your logo, design file or just an idea. Our team provides free artwork assistance, mockup design and layout support." data-zh="发送Logo、设计文件或创意，我们提供免费图稿协助、效果图及排版支持。">Send logo or idea. Free artwork assistance and mockup provided at no cost.</p></div>
+      <div class="why-card"><div class="why-icon">✅</div><h4 class="why-title" data-en="Stable Bulk Production" data-zh="稳定批量生产">Stable Bulk Production</h4><p class="why-desc" data-en="Strict QC inspection before every shipment. Consistent quality across all order sizes. Production photos and QC reports provided." data-zh="每批发货前严格质检，无论大小订单保持一致品质，提供生产照片及质检报告。">QC before every shipment. Consistent quality at all volumes. Reports provided.</p></div>
+      <div class="why-card"><div class="why-icon">🔄</div><h4 class="why-title" data-en="OEM / ODM Service" data-zh="OEM / ODM 服务">OEM / ODM Service</h4><p class="why-desc" data-en="Full OEM and ODM service available. Your label, your brand, your specifications. Custom woven labels, hang tags, packaging all supported." data-zh="提供完整OEM和ODM服务，贴您的标签，按您的品牌规格生产，支持织标、吊牌及定制包装。">Full OEM/ODM. Custom labels, hang tags and packaging all available.</p></div>
+      <div class="why-card"><div class="why-icon">🌍</div><h4 class="why-title" data-en="Worldwide Shipping" data-zh="全球发货">Worldwide Shipping</h4><p class="why-desc" data-en="Ship to USA, Europe, Australia, Southeast Asia and 30+ countries. Full export documentation. DDP door-to-door service available." data-zh="发货至美国、欧洲、澳大利亚、东南亚等30+国家，提供完整出口文件，支持DDP到门服务。">Ship to USA, Europe, Australia, 30+ countries. DDP door-to-door available.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ADVANTAGES COUNTER BANNER -->
+<section id="advantages" style="padding:2.5rem 0;">
+  <div class="section-wrap">
+    <div class="adv-grid">
+      <div class="adv-item"><div class="adv-num" data-en="~10" data-zh="~10">~10</div><div class="adv-label" data-en="Years Experience" data-zh="年行业经验">Years Experience</div></div>
+      <div class="adv-item"><div class="adv-num" data-en="500+" data-zh="500+">500+</div><div class="adv-label" data-en="Global Clients" data-zh="全球客户">Global Clients</div></div>
+      <div class="adv-item"><div class="adv-num" data-en="30+" data-zh="30+">30+</div><div class="adv-label" data-en="Countries Served" data-zh="覆盖国家">Countries Served</div></div>
+      <div class="adv-item"><div class="adv-num" data-en="1pc" data-zh="1件">1pc</div><div class="adv-label" data-en="Minimum Order" data-zh="最低起订">Minimum Order</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- OUR WORKS / CASES -->
+<section id="works">
+  <div class="section-wrap">
+    <div class="sec-header">
+      <span class="sec-tag" data-en="Our Works" data-zh="作品案例">Our Works</span>
+      <h2 class="sec-title" data-en="Custom Apparel <span>Production Cases</span>" data-zh="定制服装<span>生产案例</span>">Custom Apparel <span>Production Cases</span></h2>
+      <div class="sec-divider"></div>
+      <p class="sec-sub" data-en="Examples of custom apparel produced for our clients worldwide. We serve companies, schools, sports teams, event organisers, gyms and apparel brands." data-zh="为全球客户生产的定制服装案例，服务对象包括企业、学校、运动队、活动组织、健身房及服装品牌。">Examples of custom apparel produced for our clients. We serve companies, schools, sports teams, event organisers, gyms and brands worldwide.</p>
+    </div>
+    <div class="works-grid" id="works-grid">
+      <div class="work-card">
+        <div class="work-img"><div class="work-icon-bg"><div class="work-icon">🖨️</div><div class="work-method-tag">Screen Print</div></div></div>
+        <div class="work-body"><span class="work-title" data-en="Custom Printed T-Shirt" data-zh="定制印花T恤">Custom Printed T-Shirt</span><span class="work-tag" data-en="Screen Print" data-zh="丝网印花">Screen Print</span></div>
+      </div>
+      <div class="work-card">
+        <div class="work-img"><div class="work-icon-bg"><div class="work-icon">🧵</div><div class="work-method-tag">Embroidery</div></div></div>
+        <div class="work-body"><span class="work-title" data-en="Embroidered Uniform" data-zh="刺绣制服">Embroidered Uniform</span><span class="work-tag" data-en="Embroidery" data-zh="刺绣">Embroidery</span></div>
+      </div>
+      <div class="work-card">
+        <div class="work-img"><div class="work-icon-bg"><div class="work-icon">🎽</div><div class="work-method-tag">Bulk Order</div></div></div>
+        <div class="work-body"><span class="work-title" data-en="Event Clothing" data-zh="活动服装">Event Clothing</span><span class="work-tag" data-en="Bulk Order" data-zh="批量订单">Bulk Order</span></div>
+      </div>
+      <div class="work-card">
+        <div class="work-img"><div class="work-icon-bg"><div class="work-icon">👥</div><div class="work-method-tag">OEM</div></div></div>
+        <div class="work-body"><span class="work-title" data-en="Team / Group Shirts" data-zh="团体服装">Team / Group Shirts</span><span class="work-tag" data-en="OEM" data-zh="OEM">OEM</span></div>
+      </div>
+      <div class="work-card">
+        <div class="work-img"><div class="work-icon-bg"><div class="work-icon">🧥</div><div class="work-method-tag">Custom Brand</div></div></div>
+        <div class="work-body"><span class="work-title" data-en="Custom Hoodie" data-zh="定制卫衣">Custom Hoodie</span><span class="work-tag" data-en="Custom Brand" data-zh="品牌定制">Custom Brand</span></div>
+      </div>
+      <div class="work-card">
+        <div class="work-img"><div class="work-icon-bg"><div class="work-icon">🏷️</div><div class="work-method-tag">Private Label</div></div></div>
+        <div class="work-body"><span class="work-title" data-en="Custom Logo Apparel" data-zh="定制Logo服装">Custom Logo Apparel</span><span class="work-tag" data-en="Private Label" data-zh="私标">Private Label</span></div>
+      </div>
+    </div>
+    <p style="margin-top:1.5rem;text-align:center;font-size:.72rem;color:var(--text-3);font-style:italic;" data-en="* Upload your actual production photos via the Admin Panel to show real client work." data-zh="* 请通过后台管理上传实际生产图片，展示真实客户案例。">* Upload your actual production photos via the Admin Panel to show real client work.</p>
+  </div>
+</section>
+
+<!-- CUSTOM ORDER PROCESS -->
+<section id="custom-order">
+  <div class="section-wrap">
+    <div class="sec-header">
+      <span class="sec-tag" data-en="Custom Order" data-zh="定制下单">Custom Order</span>
+      <h2 class="sec-title" data-en="Bulk Custom Apparel Service — <span>OEM / ODM</span>" data-zh="批量定制服装服务 — <span>OEM / ODM</span>">Bulk Custom Apparel Service — <span>OEM / ODM</span></h2>
+      <div class="sec-divider"></div>
+      <p class="sec-sub" data-en="Simple 5-step process from design to worldwide delivery. We handle sampling, production, quality control, packing and shipping — you just approve and receive." data-zh="从设计到全球交货简单5步，我们负责打样、生产、质检、打包及发货，您只需审批并收货。">Simple 5-step process from design to worldwide delivery. We handle everything — you just approve and receive.</p>
+    </div>
+    <div class="order-steps">
+      <div class="order-connector"><div class="order-connector-fill"></div></div>
+      <div class="order-step"><div class="step-num">01</div><h4 class="step-title" data-en="Send Your Design" data-zh="发送设计">Send Your Design</h4><p class="step-desc" data-en="Send your logo, design file (AI / PDF / PNG), or describe your idea. Free design assistance provided." data-zh="发送Logo、设计文件(AI/PDF/PNG)或描述创意，提供免费设计协助。">Send logo, design file, or idea. Free artwork help available.</p></div>
+      <div class="order-step"><div class="step-num">02</div><h4 class="step-title" data-en="Get a Quote" data-zh="获取报价">Get a Quote</h4><p class="step-desc" data-en="Receive full quote within 24 hours — unit price, timeline, shipping. No hidden charges." data-zh="24小时内收到完整报价，含单价、生产周期及运费，无隐藏费用。">Full quote within 24h. Price, timeline, shipping. No hidden fees.</p></div>
+      <div class="order-step"><div class="step-num">03</div><h4 class="step-title" data-en="Confirm Sample" data-zh="确认样品">Confirm Sample</h4><p class="step-desc" data-en="Physical sample produced in 5–7 days. Free revisions until 100% satisfied before bulk production." data-zh="5–7天出实物样品，免费修改直至100%满意方开始批量生产。">Physical sample in 5–7 days. Free revisions until satisfied.</p></div>
+      <div class="order-step"><div class="step-num">04</div><h4 class="step-title" data-en="Bulk Production" data-zh="批量生产">Bulk Production</h4><p class="step-desc" data-en="Bulk production starts immediately after approval. QC photos provided at every stage." data-zh="样品确认后立即批量生产，每阶段提供质检照片。">Starts immediately. QC photos at every stage.</p></div>
+      <div class="order-step"><div class="step-num">05</div><h4 class="step-title" data-en="Worldwide Shipping" data-zh="全球发货">Worldwide Shipping</h4><p class="step-desc" data-en="Professional packing and door-to-door shipping. Full tracking. All customs documentation handled." data-zh="专业打包，到门发货，全程追踪，我们负责全部报关文件。">Door-to-door. Full tracking. Customs docs handled.</p></div>
+    </div>
+    <div class="order-cta">
+      <div class="order-cta-text">
+        <h4 data-en="Ready to Start? Send Us Your Design Now." data-zh="准备好了？立即发送您的设计。">Ready to Start? Send Us Your Design Now.</h4>
+        <p data-en="Reply within 24 hours with full quote and production plan. OEM / ODM welcome." data-zh="24小时内回复完整报价及生产方案，欢迎OEM/ODM合作。">Reply within 24 hours with full quote and production plan. OEM / ODM welcome.</p>
+      </div>
+      <a href="#contact" class="btn-accent" data-en="Start Your Order →" data-zh="立即下单 →">Start Your Order →</a>
+    </div>
+  </div>
+</section>
+
+<!-- OUR ADVANTAGES -->
+<section id="our-advantages">
+  <div class="section-wrap">
+    <div class="sec-header">
+      <span class="sec-tag" data-en="Our Advantages" data-zh="我们的优势">Our Advantages</span>
+      <h2 class="sec-title" data-en="What Makes Us a <span>Reliable Supplier</span>" data-zh="为何我们是<span>可靠的供应商</span>">What Makes Us a <span>Reliable Supplier</span></h2>
+      <div class="sec-divider"></div>
+      <p class="sec-sub" data-en="Key reasons why companies, brands and event organisers worldwide choose Qihang Apparel as their long-term custom clothing supplier." data-zh="全球企业、品牌和活动组织选择起航服装作为长期定制服装供应商的主要原因。">Key reasons why companies, brands and event organisers worldwide choose Qihang as their long-term supplier.</p>
+    </div>
+    <div class="adv-cards">
+      <div class="adv-card"><span class="adv-card-icon">🏭</span><div class="adv-card-title" data-en="~10 Years Experience" data-zh="近10年经验">~10 Years Experience</div><p class="adv-card-desc" data-en="Nearly a decade of stable factory production. We understand garment manufacturing from fabric sourcing to final packaging." data-zh="近十年稳定工厂生产经验，深谙从面料采购到最终包装的服装制造全流程。">Nearly a decade of stable production. Deep understanding of the full manufacturing process.</p></div>
+      <div class="adv-card"><span class="adv-card-icon">💲</span><div class="adv-card-title" data-en="Factory Price" data-zh="工厂价格">Factory Price</div><p class="adv-card-desc" data-en="Direct factory cooperation. No trading company markup. You get competitive pricing with consistent quality." data-zh="直接工厂合作，无贸易公司加价，价格有竞争力，品质稳定一致。">Direct factory cooperation. Competitive pricing with no middleman markup.</p></div>
+      <div class="adv-card"><span class="adv-card-icon">📦</span><div class="adv-card-title" data-en="Low MOQ" data-zh="低起订量">Low MOQ</div><p class="adv-card-desc" data-en="From 1 piece. No large minimum order required. Ideal for brands testing new designs before large volume production." data-zh="最低1件起订，无需大批量，适合品牌在大量生产前测试新设计。">From 1 piece. Perfect for new designs, samples and small brand launches.</p></div>
+      <div class="adv-card"><span class="adv-card-icon">⚡</span><div class="adv-card-title" data-en="Fast Delivery" data-zh="快速交货">Fast Delivery</div><p class="adv-card-desc" data-en="Sample in 5–7 days. Bulk in 3–5 days after approval. Rush production available for time-sensitive projects." data-zh="样品5–7天，批量确认后3–5天，支持加急生产，适合时效性强的项目。">Sample in 5–7 days. Bulk in 3–5 days. Rush orders available.</p></div>
+      <div class="adv-card"><span class="adv-card-icon">🎨</span><div class="adv-card-title" data-en="Design Support" data-zh="设计支持">Design Support</div><p class="adv-card-desc" data-en="Free artwork assistance. We convert your rough ideas into production-ready files. Mockups provided before sampling." data-zh="免费图稿协助，将您的创意转化为可投产文件，打样前提供效果图。">Free artwork help. Rough ideas to production-ready files. Mockups before sampling.</p></div>
+      <div class="adv-card"><span class="adv-card-icon">🔄</span><div class="adv-card-title" data-en="OEM / ODM" data-zh="OEM / ODM">OEM / ODM</div><p class="adv-card-desc" data-en="Full private label manufacturing. Your brand, your labels, your packaging. Completely white-label production for brands and wholesalers." data-zh="完整私标生产，贴您的品牌、您的标签、您的包装，为品牌商及批发商提供完全白标生产。">Full private label. Your brand, labels and packaging. For brands and wholesalers.</p></div>
+      <div class="adv-card"><span class="adv-card-icon">✅</span><div class="adv-card-title" data-en="Stable Quality" data-zh="稳定品质">Stable Quality</div><p class="adv-card-desc" data-en="Strict QC at every production stage. Pre-shipment inspection. QC photos and reports provided for every order." data-zh="每个生产阶段严格质检，发货前检验，每笔订单提供质检照片及报告。">QC at every stage. Pre-shipment inspection. Photos and reports for every order.</p></div>
+      <div class="adv-card"><span class="adv-card-icon">✈️</span><div class="adv-card-title" data-en="Worldwide Shipping" data-zh="全球发货">Worldwide Shipping</div><p class="adv-card-desc" data-en="Ship to 30+ countries. DDP door-to-door service available. Full export documentation and customs support." data-zh="发货至30+国家，支持DDP到门服务，提供完整出口文件及清关支持。">30+ countries. DDP available. Full export docs and customs support included.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FACTORY / PRODUCTION SECTION -->
+<section id="factory">
+  <div class="section-wrap">
+    <div class="factory-header sec-header">
+      <span class="sec-tag" data-en="Production Factory" data-zh="生产工厂">Production Factory</span>
+      <h2 class="sec-title" style="color:#fff;" data-en="Manufacturing & <span style='color:var(--accent)'>Workshop</span>" data-zh="制造 & <span style='color:var(--accent)'>工作坊</span>">Manufacturing & <span style="color:var(--accent)">Workshop</span></h2>
+      <div class="sec-divider"></div>
+      <p class="sec-sub" style="color:rgba(255,255,255,.55);" data-en="Our cooperative factories are located in Guangzhou, China — the world's garment production capital. Stable production lines, experienced sewing teams, and professional quality control at every step." data-zh="我们的合作工厂位于广州，全球服装生产之都，拥有稳定的生产线、经验丰富的车缝团队，以及每个环节的专业质检。">Our cooperative factories are located in Guangzhou — the world's garment production capital. Stable lines, experienced teams, professional QC at every step.</p>
+    </div>
+    <div class="factory-grid">
+      <div class="factory-cell">
+        <div class="factory-cell-inner" style="height:280px;">
+          <div class="factory-icon">🏭</div>
+          <div class="factory-cell-label" data-en="Upload Factory / Production Photos via Admin Panel" data-zh="请通过后台管理上传工厂/生产照片">Upload Factory / Production Photos<br>via Admin Panel</div>
+        </div>
+        <div class="factory-cell-overlay">
+          <div class="factory-cell-title" data-en="Production Floor — Guangzhou, China" data-zh="生产车间 — 广州，中国">Production Floor — Guangzhou, China</div>
+        </div>
+      </div>
+      <div class="factory-cell">
+        <div class="factory-cell-inner">
+          <div class="factory-icon">🧵</div>
+          <div class="factory-cell-label" data-en="Sewing & Assembly" data-zh="车缝及组装">Sewing & Assembly</div>
+        </div>
+        <div class="factory-cell-overlay">
+          <div class="factory-cell-title" data-en="Sewing Workshop" data-zh="车缝工作坊">Sewing Workshop</div>
+        </div>
+      </div>
+      <div class="factory-cell">
+        <div class="factory-cell-inner">
+          <div class="factory-icon">🖨️</div>
+          <div class="factory-cell-label" data-en="Screen Print / DTG / Embroidery" data-zh="丝印/数码直喷/刺绣">Screen Print / DTG / Embroidery</div>
+        </div>
+        <div class="factory-cell-overlay">
+          <div class="factory-cell-title" data-en="Printing & Decoration" data-zh="印花及装饰">Printing & Decoration</div>
+        </div>
+      </div>
+    </div>
+    <div class="factory-capability-list">
+      <div class="factory-cap">
+        <div class="factory-cap-icon">✂️</div>
+        <div class="factory-cap-text">
+          <div class="factory-cap-title" data-en="Cutting & Pattern Making" data-zh="裁剪及打版">Cutting & Pattern Making</div>
+          <div class="factory-cap-desc" data-en="Professional pattern making and precision fabric cutting for consistent sizing." data-zh="专业打版及精准裁剪，确保尺码一致。">Professional pattern making and precision fabric cutting.</div>
+        </div>
+      </div>
+      <div class="factory-cap">
+        <div class="factory-cap-icon">🔍</div>
+        <div class="factory-cap-text">
+          <div class="factory-cap-title" data-en="Quality Control" data-zh="品质控制">Quality Control</div>
+          <div class="factory-cap-desc" data-en="QC inspection at every production stage. Pre-shipment photos and reports for all orders." data-zh="每个生产阶段质检，所有订单提供发货前照片及报告。">QC at every stage. Pre-shipment reports for all orders.</div>
+        </div>
+      </div>
+      <div class="factory-cap">
+        <div class="factory-cap-icon">📦</div>
+        <div class="factory-cap-text">
+          <div class="factory-cap-title" data-en="Packing & Export" data-zh="打包及出口">Packing & Export</div>
+          <div class="factory-cap-desc" data-en="Professional packing with custom polybags, hangtags and carton labelling. Full export documentation." data-zh="专业打包，可定制塑料袋、吊牌及纸箱标签，提供完整出口文件。">Professional packing. Custom poly bags, tags, cartons. Full export docs.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-wrap">
+    <div class="about-grid">
+      <div>
+        <span class="sec-tag" data-en="About Us" data-zh="关于我们">About Us</span>
+        <h2 class="sec-title" style="margin-top:.7rem;" data-en="Guangzhou Qihang <span>Garment Trading Co., Ltd.</span>" data-zh="广州起航<span>服装贸易有限公司</span>">Guangzhou Qihang <span>Garment Trading Co., Ltd.</span></h2>
+        <div class="sec-divider"></div>
+        <div class="about-text">
+          <p data-en="Guangzhou Qihang Garment Trading Co., Ltd. is a professional custom apparel manufacturer with nearly 10 years of experience in OEM and ODM clothing production. Based in Guangzhou, China — the world's largest garment production centre — we have built long-term partnerships with stable cooperative factories and experienced production teams." data-zh="广州起航服装贸易有限公司是一家专业的定制服装制造商，拥有近10年OEM及ODM服装生产经验，总部位于广州——全球最大的服装生产中心，与稳定的合作工厂及经验丰富的团队建立了长期合作关系。">Guangzhou Qihang Garment Trading Co., Ltd. is a professional custom apparel manufacturer with nearly 10 years of OEM and ODM experience. Based in Guangzhou, China — the world's largest garment production centre.</p>
+          <p data-en="We specialise in bulk custom clothing production for B2B clients: companies, event organisers, apparel brands, schools, gyms, and wholesalers. Our products include custom T-shirts, hoodies, uniforms, workwear, event apparel, promotional clothing, sportswear and private label manufacturing." data-zh="专注于为B2B客户批量定制服装生产：企业、活动组织、服装品牌、学校、健身房及批发商。产品涵盖定制T恤、卫衣、制服、工作服、活动服、促销服装、运动服及私标生产。">We specialise in bulk custom clothing for B2B clients: brands, event organisers, corporates, schools, gyms and wholesalers worldwide.</p>
+          <p data-en="With stable factory cooperation, we deliver consistent quality, competitive factory-direct pricing, and fast production turnaround. We have served clients from the USA, UK, Europe, Australia, and Southeast Asia. Long-term supplier relationships are our priority." data-zh="凭借稳定的工厂合作，我们提供一致的品质、有竞争力的工厂直供价格及快速生产周期，已服务来自美国、英国、欧洲、澳大利亚及东南亚的客户，长期供应商合作是我们的首要目标。">Serving clients from USA, UK, Europe, Australia and Southeast Asia. Long-term supplier relationships are our priority.</p>
+        </div>
+        <div class="about-caps">
+          <div class="about-caps-title" data-en="Production Capabilities" data-zh="生产能力">Production Capabilities</div>
+          <div class="caps-tags">
+            <span class="caps-tag">Screen Printing</span><span class="caps-tag">Embroidery</span><span class="caps-tag">Heat Transfer</span><span class="caps-tag">DTG Printing</span><span class="caps-tag">Sublimation</span><span class="caps-tag">OEM / ODM</span><span class="caps-tag">Private Label</span><span class="caps-tag">Bulk Production</span><span class="caps-tag">Custom Packaging</span>
+          </div>
+        </div>
+        <div class="about-stats">
+          <div class="about-stat"><div class="about-stat-num">~10</div><div class="about-stat-label" data-en="Years in Business" data-zh="年行业经验">Years in Business</div></div>
+          <div class="about-stat"><div class="about-stat-num">500+</div><div class="about-stat-label" data-en="Global Clients" data-zh="全球客户">Global Clients</div></div>
+          <div class="about-stat"><div class="about-stat-num">30+</div><div class="about-stat-label" data-en="Countries" data-zh="国家">Countries</div></div>
+          <div class="about-stat"><div class="about-stat-num">1pc</div><div class="about-stat-label" data-en="Min. Order" data-zh="最低起订">Min. Order</div></div>
+        </div>
+      </div>
+      <div class="about-img-wrap">
+        <div class="about-img-frame" id="about-img-frame">
+          <div class="about-img-ph"><span style="font-size:4rem;opacity:.15;display:block;margin-bottom:1rem;">🏭</span><span data-en="Upload your factory or product photo in Admin Panel" data-zh="请在后台管理上传工厂或产品图片">Upload your factory or<br>product photo<br>via Admin Panel</span></div>
+        </div>
+        <div class="about-badge" id="about-badge">Est. 2016</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-wrap">
+    <div class="sec-header">
+      <span class="sec-tag" data-en="Contact Us" data-zh="联系我们">Contact Us</span>
+      <h2 class="sec-title" data-en="Get a Free Quote <span>Within 24 Hours</span>" data-zh="24小时内获取<span>免费报价</span>">Get a Free Quote <span>Within 24 Hours</span></h2>
+      <div class="sec-divider"></div>
+      <p class="sec-sub" data-en="Send us your design, requirements or questions. We reply with a full quote within 24 hours. We welcome OEM orders, bulk orders and long-term B2B cooperation." data-zh="发送设计、需求或问题，我们24小时内回复完整报价，欢迎OEM订单、批量订单及长期B2B合作。">Send your design or requirements — full quote within 24 hours. OEM orders, bulk orders and long-term cooperation all welcome.</p>
+    </div>
+    <div class="contact-grid">
+      <div>
+        <div class="contact-company">
+          <div class="contact-company-name">Guangzhou Qihang Garment Trading Co., Ltd.</div>
+          <div class="contact-company-sub" data-en="Professional Custom Apparel Manufacturer · OEM / ODM · Guangzhou, China" data-zh="专业定制服装制造商 · OEM / ODM · 广州，中国">Professional Custom Apparel Manufacturer · OEM / ODM · Guangzhou, China</div>
+        </div>
+        <ul class="contact-list">
+          <li><span class="c-key" data-en="Company" data-zh="公司">Company</span><span class="c-val">Guangzhou Qihang Garment Trading Co., Ltd.</span></li>
+          <li><span class="c-key" data-en="Location" data-zh="地址">Location</span><span class="c-val">Guangzhou, Guangdong, China</span></li>
+          <li><span class="c-key" data-en="Email" data-zh="邮箱">Email</span><span class="c-val"><a href="mailto:info@qihang-apparel.com" id="contact-email" style="color:var(--blue);font-weight:600;">info@qihang-apparel.com</a></span></li>
+          <li><span class="c-key" data-en="WhatsApp" data-zh="WhatsApp">WhatsApp</span><span class="c-val" id="contact-phone">+86 138 0000 0000</span></li>
+          <li><span class="c-key" data-en="MOQ" data-zh="最低起订">MOQ</span><span class="c-val" data-en="From 1 piece — volume discounts available" data-zh="1件起订，量大享优惠">From 1 piece — volume discounts available</span></li>
+          <li><span class="c-key" data-en="Lead Time" data-zh="生产周期">Lead Time</span><span class="c-val" data-en="3–5 business days (from sample approval)" data-zh="3–5个工作日（确认样品后）">3–5 business days (from sample approval)</span></li>
+          <li><span class="c-key" data-en="Shipping" data-zh="运输">Shipping</span><span class="c-val" data-en="Worldwide — DDP available" data-zh="全球发货，支持DDP到门">Worldwide — DDP available</span></li>
+        </ul>
+        <div style="margin-top:1.2rem;display:flex;gap:.7rem;flex-wrap:wrap;">
+          <a href="https://wa.me/8613800000000" target="_blank" class="btn-accent" style="font-size:.72rem;padding:.65rem 1.4rem;">💬 WhatsApp Us Now</a>
+          <a href="mailto:info@qihang-apparel.com" class="btn-white-outline" style="border-color:var(--border);color:var(--text-2);font-size:.72rem;padding:.65rem 1.4rem;">✉ Send Email</a>
+        </div>
+      </div>
+      <div>
+        <form class="contact-form" id="contact-form" onsubmit="handleSubmit(event)">
+          <div class="form-row">
+            <div class="fg"><label data-en="Full Name *" data-zh="姓名 *">Full Name *</label><input type="text" required data-placeholder-en="John Smith" data-placeholder-zh="请输入姓名" placeholder="John Smith"></div>
+            <div class="fg"><label data-en="Company" data-zh="公司">Company</label><input type="text" data-placeholder-en="Your Company Name" data-placeholder-zh="公司名称" placeholder="Your Company Name"></div>
+          </div>
+          <div class="form-row">
+            <div class="fg"><label data-en="Email *" data-zh="邮箱 *">Email *</label><input type="email" required data-placeholder-en="email@company.com" data-placeholder-zh="请输入邮箱" placeholder="email@company.com"></div>
+            <div class="fg"><label data-en="WhatsApp / Phone" data-zh="WhatsApp/手机">WhatsApp / Phone</label><input type="text" data-placeholder-en="+1 234 567 8900" data-placeholder-zh="手机号" placeholder="+1 234 567 8900"></div>
+          </div>
+          <div class="form-row">
+            <div class="fg"><label data-en="Product Type" data-zh="产品类型">Product Type</label>
+              <select>
+                <option data-en="Select..." data-zh="请选择">Select...</option>
+                <option data-en="Custom T-Shirts" data-zh="定制T恤">Custom T-Shirts</option>
+                <option data-en="Custom Hoodies" data-zh="定制卫衣">Custom Hoodies</option>
+                <option data-en="Uniforms / Workwear" data-zh="制服/工作服">Uniforms / Workwear</option>
+                <option data-en="Event Clothing" data-zh="活动服装">Event Clothing</option>
+                <option data-en="Sportswear" data-zh="运动服">Sportswear</option>
+                <option data-en="OEM / ODM Production" data-zh="OEM/ODM生产">OEM / ODM Production</option>
+                <option data-en="Other" data-zh="其他">Other</option>
+              </select>
+            </div>
+            <div class="fg"><label data-en="Quantity" data-zh="数量">Quantity</label>
+              <select>
+                <option data-en="Select..." data-zh="请选择">Select...</option>
+                <option data-en="1–50 pcs" data-zh="1–50件">1–50 pcs</option>
+                <option data-en="50–200 pcs" data-zh="50–200件">50–200 pcs</option>
+                <option data-en="200–500 pcs" data-zh="200–500件">200–500 pcs</option>
+                <option data-en="500–1000 pcs" data-zh="500–1000件">500–1000 pcs</option>
+                <option data-en="1000+ pcs" data-zh="1000件以上">1000+ pcs</option>
+              </select>
+            </div>
+          </div>
+          <div class="fg"><label data-en="Order Details / Requirements" data-zh="订单详情/需求">Order Details / Requirements</label><textarea data-placeholder-en="Describe your requirements: product type, fabric, colour, print method, design details, quantity, delivery deadline, destination country..." data-placeholder-zh="请描述您的需求：产品类型、面料、颜色、印花方式、设计细节、数量、交货期、目的国……" placeholder="Describe your requirements: product type, fabric, colour, print method, quantity, deadline..."></textarea></div>
+          <button type="submit" class="submit-btn" data-en="Send Enquiry — Get Free Quote" data-zh="发送询盘 — 获取免费报价">Send Enquiry — Get Free Quote</button>
+          <div class="form-success" id="form-success">✓ Message sent! We will reply with a quote within 24 hours.</div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo-name">Qihang Apparel</div>
+      <div class="footer-logo-sub">OEM · ODM · Custom Manufacturer · Guangzhou, China</div>
+      <p class="footer-desc">Guangzhou Qihang Garment Trading Co., Ltd. Professional OEM/ODM custom apparel manufacturer. T-shirts, hoodies, uniforms, workwear and more. Factory-direct pricing, worldwide shipping.</p>
+    </div>
+    <div>
+      <div class="f-col-title">Products</div>
+      <ul class="f-links">
+        <li><a href="#products" onclick="openProductDetail('tshirt');return false;">Custom T-Shirts</a></li>
+        <li><a href="#products" onclick="openProductDetail('hoodie');return false;">Custom Hoodies</a></li>
+        <li><a href="#products" onclick="openProductDetail('uniform');return false;">Uniforms & Workwear</a></li>
+        <li><a href="#products" onclick="openProductDetail('event');return false;">Event Clothing</a></li>
+        <li><a href="#products">Sportswear</a></li>
+        <li><a href="#products">Promotional Apparel</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="f-col-title">Company</div>
+      <ul class="f-links">
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#oem-section">OEM / Private Label</a></li>
+        <li><a href="#clients">Who We Serve</a></li>
+        <li><a href="#custom-order">Custom Order</a></li>
+        <li><a href="#factory">Our Factory</a></li>
+        <li><a href="#works">Our Works</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="f-col-title">Services</div>
+      <ul class="f-links">
+        <li><a href="#contact">OEM Production</a></li>
+        <li><a href="#contact">ODM Production</a></li>
+        <li><a href="#contact">Bulk Orders</a></li>
+        <li><a href="#contact">Private Label</a></li>
+        <li><a href="#contact">Worldwide Shipping</a></li>
+        <li><a href="#" onclick="openAdmin(event)">Admin Panel</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 Guangzhou Qihang Garment Trading Co., Ltd. All rights reserved.</p>
+    <ul class="footer-bottom-links">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#products">Products</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="#" onclick="openAdmin(event)">Admin</a></li>
+    </ul>
+  </div>
+</footer>
+
+<!-- PRODUCT DETAIL PAGES -->
+<div class="prod-detail-page" id="pdp-tshirt">
+  <div class="pdp-nav">
+    <button class="pdp-back" onclick="closeProductDetail('tshirt')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Back to Products</button>
+    <span class="pdp-title-nav">Custom T-Shirts</span>
+    <a href="#contact" onclick="closeProductDetail('tshirt')" class="btn-accent" style="font-size:.65rem;padding:.45rem 1.1rem;">Get a Quote →</a>
+  </div>
+  <div class="pdp-body">
+    <div class="pdp-grid">
+      <div class="pdp-images">
+        <div class="pdp-main-img"><div class="pdp-img-ph"><span class="pdp-img-icon">👕</span><p>Upload product photos<br>via Admin Panel</p></div></div>
+        <div class="pdp-thumb-row"><div class="pdp-thumb">👕</div><div class="pdp-thumb">🖨️</div><div class="pdp-thumb">🎨</div><div class="pdp-thumb">📦</div></div>
+      </div>
+      <div class="pdp-info">
+        <span class="pdp-cat-tag">Best Seller · Custom Apparel</span>
+        <h1 class="pdp-name">Custom T-Shirts</h1>
+        <p class="pdp-tagline">OEM/ODM bulk custom T-shirts with screen print, embroidery, DTG, heat transfer and sublimation. Suitable for brands, events, schools, gyms and corporate clients.</p>
+        <div class="pdp-moq-badge">MOQ: From 1 piece · Volume discounts available</div>
+        <div class="pdp-section-title">Specifications</div>
+        <table class="pdp-spec-table">
+          <tr><td>Fabric</td><td>100% cotton 180gsm / 200gsm · Polyester blends · Performance fabrics</td></tr>
+          <tr><td>Styles</td><td>Round neck · V-neck · Polo · Long sleeve · Crop top</td></tr>
+          <tr><td>Sizes</td><td>XS · S · M · L · XL · 2XL · 3XL (custom sizing available)</td></tr>
+          <tr><td>Colours</td><td>White · Black · Navy · Grey · Red · and 30+ colours. Custom Pantone matching available.</td></tr>
+          <tr><td>Print Methods</td><td>Screen print · Embroidery · DTG (direct-to-garment) · Heat transfer · Sublimation</td></tr>
+          <tr><td>MOQ</td><td>From 1 piece. Bulk discounts from 50 pcs, 200 pcs, 500+ pcs.</td></tr>
+          <tr><td>Lead Time</td><td>Sample: 5–7 business days. Bulk: 3–5 days after sample approval.</td></tr>
+          <tr><td>OEM / ODM</td><td>✓ Supported. Custom woven labels, hang tags, poly bag, carton labelling available.</td></tr>
+        </table>
+        <div class="pdp-section-title">Customisation Options</div>
+        <div class="pdp-options">
+          <span class="pdp-option">Screen Print</span><span class="pdp-option">Embroidery</span><span class="pdp-option">DTG Print</span><span class="pdp-option">Heat Transfer</span><span class="pdp-option">Sublimation</span><span class="pdp-option">Woven Label</span><span class="pdp-option">Hang Tag</span><span class="pdp-option">Custom Packaging</span>
+        </div>
+        <div class="pdp-section-title">Order Process</div>
+        <div class="pdp-process">
+          <div class="pdp-process-step"><div class="pdp-process-num">1</div><div class="pdp-process-text"><strong>Send Your Design</strong>Send logo/artwork (AI, PDF, PNG, JPG) + specify style, colour, size, quantity.</div></div>
+          <div class="pdp-process-step"><div class="pdp-process-num">2</div><div class="pdp-process-text"><strong>Receive Quote</strong>Full quote within 24 hours — unit price, production time, shipping cost.</div></div>
+          <div class="pdp-process-step"><div class="pdp-process-num">3</div><div class="pdp-process-text"><strong>Approve Sample</strong>Physical sample in 5–7 days. Free revisions until satisfied.</div></div>
+          <div class="pdp-process-step"><div class="pdp-process-num">4</div><div class="pdp-process-text"><strong>Bulk Production + QC</strong>Production starts immediately. QC photos provided throughout.</div></div>
+          <div class="pdp-process-step"><div class="pdp-process-num">5</div><div class="pdp-process-text"><strong>Worldwide Shipping</strong>Professionally packed and shipped to your door with full tracking.</div></div>
+        </div>
+        <div class="pdp-cta-row">
+          <a href="#contact" onclick="closeProductDetail('tshirt')" class="btn-accent">Get a Quote →</a>
+          <a href="#contact" onclick="closeProductDetail('tshirt')" class="btn-white-outline" style="border-color:var(--border);color:var(--text-2);">Send Your Design</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="prod-detail-page" id="pdp-hoodie">
+  <div class="pdp-nav">
+    <button class="pdp-back" onclick="closeProductDetail('hoodie')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Back to Products</button>
+    <span class="pdp-title-nav">Custom Hoodies</span>
+    <a href="#contact" onclick="closeProductDetail('hoodie')" class="btn-accent" style="font-size:.65rem;padding:.45rem 1.1rem;">Get a Quote →</a>
+  </div>
+  <div class="pdp-body">
+    <div class="pdp-grid">
+      <div class="pdp-images">
+        <div class="pdp-main-img"><div class="pdp-img-ph"><span class="pdp-img-icon">🧥</span><p>Upload product photos<br>via Admin Panel</p></div></div>
+        <div class="pdp-thumb-row"><div class="pdp-thumb">🧥</div><div class="pdp-thumb">🖨️</div><div class="pdp-thumb">🧵</div><div class="pdp-thumb">📦</div></div>
+      </div>
+      <div class="pdp-info">
+        <span class="pdp-cat-tag">Popular · Custom Apparel</span>
+        <h1 class="pdp-name">Custom Hoodies</h1>
+        <p class="pdp-tagline">Heavyweight fleece hoodies with custom print or embroidery. Pullover and zip-up styles available. Ideal for brands, gyms, schools and event merchandise.</p>
+        <div class="pdp-moq-badge">MOQ: From 1 piece · Bulk discounts available</div>
+        <div class="pdp-section-title">Specifications</div>
+        <table class="pdp-spec-table">
+          <tr><td>Fabric</td><td>300gsm / 320gsm / 400gsm fleece · 80% cotton 20% polyester blend</td></tr>
+          <tr><td>Styles</td><td>Pullover hoodie · Zip-up hoodie · Crewneck sweatshirt</td></tr>
+          <tr><td>Sizes</td><td>XS · S · M · L · XL · 2XL · 3XL</td></tr>
+          <tr><td>Colours</td><td>Black · White · Grey · Navy · and 20+ colours. Pantone matching available.</td></tr>
+          <tr><td>Print Methods</td><td>Screen print · Embroidery · Heat transfer · DTG · Puff print</td></tr>
+          <tr><td>MOQ</td><td>From 1 piece. Bulk discounts from 50 pcs.</td></tr>
+          <tr><td>Lead Time</td><td>Sample: 5–7 days. Bulk: 3–5 days after sample approval.</td></tr>
+          <tr><td>OEM / ODM</td><td>✓ Supported. Custom labels, hang tags, packaging available.</td></tr>
+        </table>
+        <div class="pdp-section-title">Customisation Options</div>
+        <div class="pdp-options">
+          <span class="pdp-option">Screen Print</span><span class="pdp-option">Embroidery</span><span class="pdp-option">Heat Transfer</span><span class="pdp-option">Puff Print</span><span class="pdp-option">Zip-Up Style</span><span class="pdp-option">Pullover Style</span><span class="pdp-option">Woven Label</span><span class="pdp-option">Custom Packaging</span>
+        </div>
+        <div class="pdp-section-title">Order Process</div>
+        <div class="pdp-process">
+          <div class="pdp-process-step"><div class="pdp-process-num">1</div><div class="pdp-process-text"><strong>Send Your Design</strong>Artwork + style (pullover/zip) + weight + colour + quantity.</div></div>
+          <div class="pdp-process-step"><div class="pdp-process-num">2</div><div class="pdp-process-text"><strong>Quote Within 24h</strong>Unit price, timeline and shipping options confirmed.</div></div>
+          <div class="pdp-process-step"><div class="pdp-process-num">3</div><div class="pdp-process-text"><strong>Sample Approval</strong>Physical sample shipped for approval. Free revisions included.</div></div>
+          <div class="pdp-process-step"><div class="pdp-process-num">4</div><div class="pdp-process-text"><strong>Bulk Production</strong>Full QC at every stage. Production photos provided.</div></div>
+          <div class="pdp-process-step"><div class="pdp-process-num">5</div><div class="pdp-process-text"><strong>Worldwide Delivery</strong>Door-to-door with tracking. DDP service available.</div></div>
+        </div>
+        <div class="pdp-cta-row">
+          <a href="#contact" onclick="closeProductDetail('hoodie')" class="btn-accent">Get a Quote →</a>
+          <a href="#contact" onclick="closeProductDetail('hoodie')" class="btn-white-outline" style="border-color:var(--border);color:var(--text-2);">Send Your Design</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="prod-detail-page" id="pdp-uniform">
+  <div class="pdp-nav">
+    <button class="pdp-back" onclick="closeProductDetail('uniform')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Back to Products</button>
+    <span class="pdp-title-nav">Uniforms & Workwear</span>
+    <a href="#contact" onclick="closeProductDetail('uniform')" class="btn-accent" style="font-size:.65rem;padding:.45rem 1.1rem;">Get a Quote →</a>
+  </div>
+  <div class="pdp-body">
+    <div class="pdp-grid">
+      <div class="pdp-images">
+        <div class="pdp-main-img"><div class="pdp-img-ph"><span class="pdp-img-icon">🏢</span><p>Upload product photos<br>via Admin Panel</p></div></div>
+        <div class="pdp-thumb-row"><div class="pdp-thumb">🏢</div><div class="pdp-thumb">🧵</div><div class="pdp-thumb">🏷️</div><div class="pdp-thumb">📦</div></div>
+      </div>
+      <div class="pdp-info">
+        <span class="pdp-cat-tag">Corporate · Bulk Orders</span>
+        <h1 class="pdp-name">Uniforms & Workwear</h1>
+        <p class="pdp-tagline">Custom corporate uniforms, staff workwear and industrial clothing. Embroidered logos, name badges and custom branding. Durable fabrics for hospitality, retail, construction and corporate sectors.</p>
+        <div class="pdp-moq-badge">Bulk orders welcome · Contact us for pricing</div>
+        <div class="pdp-section-title">Specifications</div>
+        <table class="pdp-spec-table">
+          <tr><td>Types</td><td>Polo shirts · Staff shirts · Chef uniforms · Industrial workwear · Corporate polos</td></tr>
+          <tr><td>Fabric</td><td>Polyester-cotton blend · 100% cotton · Performance fabrics · Ripstop</td></tr>
+          <tr><td>Sizes</td><td>XS–3XL. Custom size charts and grading available.</td></tr>
+          <tr><td>Branding</td><td>Embroidery (logo, name) · Screen print · Woven label · Heat transfer</td></tr>
+          <tr><td>Lead Time</td><td>Sample: 7–10 days. Bulk: 5–10 days after sample approval.</td></tr>
+          <tr><td>OEM / ODM</td><td>✓ Full private label. Custom labels, packaging, hangtags.</td></tr>
+        </table>
+        <div class="pdp-section-title">Industries We Serve</div>
+        <div class="pdp-options">
+          <span class="pdp-option">Corporate / Office</span><span class="pdp-option">Hospitality</span><span class="pdp-option">Retail / F&B</span><span class="pdp-option">Construction</span><span class="pdp-option">Healthcare</span><span class="pdp-option">Schools</span><span class="pdp-option">Security</span><span class="pdp-option">Logistics</span>
+        </div>
+        <div class="pdp-section-title">Order Process</div>
+        <div class="pdp-process">
+          <div class="pdp-process-step"><div class="pdp-process-num">1</div><div class="pdp-process-text"><strong>Send Requirements</strong>Logo + style + industry + quantity + sizing breakdown.</div></div>
+          <div class="pdp-process-step"><div class="pdp-process-num">2</div><div class="pdp-process-text"><strong>Quote + Mockup</strong>Full quote and digital mockup within 24–48 hours.</div></div>
+          <div class="pdp-process-step"><div class="pdp-process-num">3</div><div class="pdp-process-text"><strong>Sample Approval</strong>Physical sample for sign-off. Revisions included.</div></div>
+          <div class="pdp-process-step"><div class="pdp-process-num">4</div><div class="pdp-process-text"><strong>Bulk Production</strong>QC at every stage. Reports and photos provided.</div></div>
+          <div class="pdp-process-step"><div class="pdp-process-num">5</div><div class="pdp-process-text"><strong>Worldwide Delivery</strong>Professionally packed. Door-to-door with tracking.</div></div>
+        </div>
+        <div class="pdp-cta-row">
+          <a href="#contact" onclick="closeProductDetail('uniform')" class="btn-accent">Get a Quote →</a>
+          <a href="#contact" onclick="closeProductDetail('uniform')" class="btn-white-outline" style="border-color:var(--border);color:var(--text-2);">Send Requirements</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="prod-detail-page" id="pdp-event">
+  <div class="pdp-nav">
+    <button class="pdp-back" onclick="closeProductDetail('event')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Back to Products</button>
+    <span class="pdp-title-nav">Event Clothing</span>
+    <a href="#contact" onclick="closeProductDetail('event')" class="btn-accent" style="font-size:.65rem;padding:.45rem 1.1rem;">Get a Quote →</a>
+  </div>
+  <div class="pdp-body">
+    <div class="pdp-grid">
+      <div class="pdp-images">
+        <div class="pdp-main-img"><div class="pdp-img-ph"><span class="pdp-img-icon">🎽</span><p>Upload product photos<br>via Admin Panel</p></div></div>
+        <div class="pdp-thumb-row"><div class="pdp-thumb">🎽</div><div class="pdp-thumb">🖨️</div><div class="pdp-thumb">🎪</div><div class="pdp-thumb">📦</div></div>
+      </div>
+      <div class="pdp-info">
+        <span class="pdp-cat-tag">Events · Promotions</span>
+        <h1 class="pdp-name">Event Clothing</h1>
+        <p class="pdp-tagline">Bulk custom T-shirts and apparel for runs, festivals, team-building events, conferences, charity events and promotional campaigns. Fast turnaround, rush orders accepted.</p>
+        <div class="pdp-moq-badge">MOQ: From 1 piece · Rush production available</div>
+        <div class="pdp-section-title">Specifications</div>
+        <table class="pdp-spec-table">
+          <tr><td>Types</td><td>Event T-shirts · Race / run shirts · Festival tees · Team shirts · Staff shirts</td></tr>
+          <tr><td>Fabric</td><td>100% cotton · Polyester blend · Dri-fit performance · Sublimation-ready</td></tr>
+          <tr><td>Print Methods</td><td>Screen print · DTG · Sublimation · Heat transfer</td></tr>
+          <tr><td>Sizes</td><td>XS–3XL. Unisex and gender-specific fits available.</td></tr>
+          <tr><td>MOQ</td><td>From 1 piece. Best pricing from 100+ pcs.</td></tr>
+          <tr><td>Lead Time</td><td>Sample: 5–7 days. Bulk: 3–7 days. Rush available.</td></tr>
+        </table>
+        <div class="pdp-section-title">Event Types We Serve</div>
+        <div class="pdp-options">
+          <span class="pdp-option">Fun Runs / Marathons</span><span class="pdp-option">Music Festivals</span><span class="pdp-option">Corporate Events</span><span class="pdp-option">Charity Events</span><span class="pdp-option">Team Building</span><span class="pdp-option">School Events</span><span class="pdp-option">Sports Tournaments</span><span class="pdp-option">Brand Activations</span>
+        </div>
+        <div class="pdp-section-title">Order Process</div>
+        <div class="pdp-process">
+          <div class="pdp-process-step"><div class="pdp-process-num">1</div><div class="pdp-process-text"><strong>Send Event Brief</strong>Logo, event name, date, quantity, sizes breakdown.</div></div>
+          <div class="pdp-process-step"><div class="pdp-process-num">2</div><div class="pdp-process-text"><strong>Quote in 24h</strong>Pricing, production timeline and shipping schedule confirmed.</div></div>
+          <div class="pdp-process-step"><div class="pdp-process-num">3</div><div class="pdp-process-text"><strong>Digital Proof / Sample</strong>Digital mockup or physical sample. Rush options available.</div></div>
+          <div class="pdp-process-step"><div class="pdp-process-num">4</div><div class="pdp-process-text"><strong>Bulk Production</strong>Fast-track production with QC before shipment.</div></div>
+          <div class="pdp-process-step"><div class="pdp-process-num">5</div><div class="pdp-process-text"><strong>On-Time Delivery</strong>Delivery scheduled to meet your event date.</div></div>
+        </div>
+        <div class="pdp-cta-row">
+          <a href="#contact" onclick="closeProductDetail('event')" class="btn-accent">Get a Quote →</a>
+          <a href="#contact" onclick="closeProductDetail('event')" class="btn-white-outline" style="border-color:var(--border);color:var(--text-2);">Send Event Brief</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Simple pages for remaining products -->
+<div class="prod-detail-page" id="pdp-sport">
+  <div class="pdp-nav">
+    <button class="pdp-back" onclick="closeProductDetail('sport')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Back</button>
+    <span class="pdp-title-nav">Sportswear</span>
+    <a href="#contact" onclick="closeProductDetail('sport')" class="btn-accent" style="font-size:.65rem;padding:.45rem 1.1rem;">Get a Quote →</a>
+  </div>
+  <div class="pdp-body">
+    <div class="pdp-grid">
+      <div class="pdp-images"><div class="pdp-main-img"><div class="pdp-img-ph"><span class="pdp-img-icon">⚽</span><p>Upload product photos via Admin Panel</p></div></div><div class="pdp-thumb-row"><div class="pdp-thumb">⚽</div><div class="pdp-thumb">🏃</div><div class="pdp-thumb">🎽</div><div class="pdp-thumb">📦</div></div></div>
+      <div class="pdp-info">
+        <span class="pdp-cat-tag">Sports · Performance</span>
+        <h1 class="pdp-name">Sportswear</h1>
+        <p class="pdp-tagline">Custom performance sportswear for gyms, sports teams, clubs and athletic brands. Moisture-wicking, quick-dry fabrics with OEM/ODM private label options.</p>
+        <div class="pdp-moq-badge">MOQ: From 1 piece · OEM / ODM available</div>
+        <table class="pdp-spec-table">
+          <tr><td>Types</td><td>Gym T-shirts · Team jerseys · Athletic shorts · Compression wear · Tracksuits</td></tr>
+          <tr><td>Fabric</td><td>100% polyester · Polyester-spandex · Moisture-wicking · Quick-dry</td></tr>
+          <tr><td>Print Methods</td><td>Sublimation · Screen print · Heat transfer · Embroidery</td></tr>
+          <tr><td>Sizes</td><td>XS–3XL. Custom size grading available.</td></tr>
+          <tr><td>MOQ</td><td>From 1 piece. Best pricing from 50 pcs.</td></tr>
+          <tr><td>Lead Time</td><td>Sample: 5–7 days. Bulk: 3–5 days after approval.</td></tr>
+        </table>
+        <div class="pdp-cta-row" style="margin-top:1.5rem;"><a href="#contact" onclick="closeProductDetail('sport')" class="btn-accent">Get a Quote →</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="prod-detail-page" id="pdp-promo">
+  <div class="pdp-nav">
+    <button class="pdp-back" onclick="closeProductDetail('promo')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Back</button>
+    <span class="pdp-title-nav">Promotional Apparel</span>
+    <a href="#contact" onclick="closeProductDetail('promo')" class="btn-accent" style="font-size:.65rem;padding:.45rem 1.1rem;">Get a Quote →</a>
+  </div>
+  <div class="pdp-body">
+    <div class="pdp-grid">
+      <div class="pdp-images"><div class="pdp-main-img"><div class="pdp-img-ph"><span class="pdp-img-icon">🎁</span><p>Upload product photos via Admin Panel</p></div></div><div class="pdp-thumb-row"><div class="pdp-thumb">🎁</div><div class="pdp-thumb">🖨️</div><div class="pdp-thumb">🏷️</div><div class="pdp-thumb">📦</div></div></div>
+      <div class="pdp-info">
+        <span class="pdp-cat-tag">Promotional · Brand Merch</span>
+        <h1 class="pdp-name">Promotional Apparel</h1>
+        <p class="pdp-tagline">Custom branded T-shirts, giveaway clothing and corporate merchandise for marketing campaigns, brand activations and trade shows. Bulk pricing, fast production.</p>
+        <div class="pdp-moq-badge">MOQ: From 1 piece · Great for brand campaigns</div>
+        <table class="pdp-spec-table">
+          <tr><td>Types</td><td>Branded T-shirts · Giveaway tees · Corporate merch · Cap · Totebag · More</td></tr>
+          <tr><td>Fabric</td><td>100% cotton 160–200gsm · Polyester blends · Eco / organic options</td></tr>
+          <tr><td>Print Methods</td><td>Screen print · DTG · Heat transfer · Embroidery</td></tr>
+          <tr><td>MOQ</td><td>From 1 piece. Best pricing from 100+ pcs.</td></tr>
+          <tr><td>Lead Time</td><td>3–7 days for bulk after approval. Rush available.</td></tr>
+        </table>
+        <div class="pdp-cta-row" style="margin-top:1.5rem;"><a href="#contact" onclick="closeProductDetail('promo')" class="btn-accent">Get a Quote →</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="prod-detail-page" id="pdp-oem">
+  <div class="pdp-nav">
+    <button class="pdp-back" onclick="closeProductDetail('oem')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Back</button>
+    <span class="pdp-title-nav">OEM / ODM Production</span>
+    <a href="#contact" onclick="closeProductDetail('oem')" class="btn-accent" style="font-size:.65rem;padding:.45rem 1.1rem;">Get a Quote →</a>
+  </div>
+  <div class="pdp-body">
+    <div class="pdp-grid">
+      <div class="pdp-images"><div class="pdp-main-img"><div class="pdp-img-ph"><span class="pdp-img-icon">🏷️</span><p>Upload product photos via Admin Panel</p></div></div><div class="pdp-thumb-row"><div class="pdp-thumb">🏷️</div><div class="pdp-thumb">📋</div><div class="pdp-thumb">🧥</div><div class="pdp-thumb">📦</div></div></div>
+      <div class="pdp-info">
+        <span class="pdp-cat-tag">OEM · ODM · Private Label</span>
+        <h1 class="pdp-name">Custom Logo Clothing — OEM / ODM</h1>
+        <p class="pdp-tagline">Full OEM and ODM private label manufacturing. Your brand, your labels, your packaging. Completely white-label production for apparel brands, wholesalers and e-commerce sellers.</p>
+        <div class="pdp-moq-badge">MOQ: From 1 piece · Full private label available</div>
+        <table class="pdp-spec-table">
+          <tr><td>OEM Service</td><td>We manufacture based on your approved design/sample. Your brand on everything.</td></tr>
+          <tr><td>ODM Service</td><td>We design and develop new styles based on your brief. You own the design.</td></tr>
+          <tr><td>Labels</td><td>Custom woven labels · Printed labels · Neck labels · Size labels</td></tr>
+          <tr><td>Packaging</td><td>Custom hang tags · Poly bags · Carton labelling · Tissue paper</td></tr>
+          <tr><td>Products</td><td>T-shirts · Hoodies · Uniforms · Activewear · Any garment type</td></tr>
+          <tr><td>MOQ</td><td>From 1 piece per style. Volume pricing from 50 pcs.</td></tr>
+        </table>
+        <div class="pdp-section-title">Who Is This For</div>
+        <div class="pdp-options">
+          <span class="pdp-option">Apparel Brands</span><span class="pdp-option">Wholesalers</span><span class="pdp-option">E-Commerce Sellers</span><span class="pdp-option">Retailers</span><span class="pdp-option">Gym / Fitness Brands</span><span class="pdp-option">Sports Clubs</span><span class="pdp-option">Schools</span><span class="pdp-option">Entrepreneurs</span>
+        </div>
+        <div class="pdp-cta-row" style="margin-top:1.5rem;"><a href="#contact" onclick="closeProductDetail('oem')" class="btn-accent">Start OEM / ODM Enquiry →</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div id="admin-login">
+  <div class="login-box">
+    <div class="login-logo">⚙ Admin Panel</div>
+    <label class="login-label">Enter Admin Password</label>
+    <input type="password" id="admin-password" class="login-input" placeholder="Password" onkeydown="if(event.key==='Enter')checkLogin()">
+    <button class="login-btn" onclick="checkLogin()">Login</button>
+    <p class="login-error" id="login-error">Incorrect password (default: admin123)</p>
+    <button onclick="closeLogin()" style="background:none;border:none;color:var(--mid);cursor:pointer;font-size:.7rem;margin-top:.9rem;">Cancel</button>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="admin-panel">
+  <div class="admin-inner">
+    <div class="admin-header">
+      <h2 class="admin-title">Admin Panel</h2>
+      <button class="admin-close" onclick="closeAdmin()">✕ Close</button>
+    </div>
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchTab('tab-add',this)">＋ Add Product</button>
+      <button class="admin-tab" onclick="switchTab('tab-manage',this)">Manage Products</button>
+      <button class="admin-tab" onclick="switchTab('tab-settings',this)">Settings</button>
+    </div>
+    <div class="admin-tab-content active" id="tab-add">
+      <div class="upload-form">
+        <h3 class="upload-title">Add New Product</h3>
+        <div class="upload-grid">
+          <div class="af"><label>Product Name *</label><input type="text" id="p-name" placeholder="e.g. Round Neck T-Shirt"></div>
+          <div class="af"><label>Category</label>
+            <select id="p-cat">
+              <option>T-Shirts</option><option>Hoodies</option><option>Uniforms / Workwear</option><option>Sportswear</option><option>Event Clothing</option><option>OEM / ODM</option><option>Other</option>
+            </select>
+          </div>
+          <div class="af full"><label>Product Description</label><textarea id="p-desc" placeholder="e.g. 180gsm cotton, screen print / embroidery / DTG available..."></textarea></div>
+          <div class="af"><label>MOQ</label><input type="text" id="p-moq" placeholder="e.g. From 1 piece, bulk discounts available"></div>
+          <div class="af"><label>Fabric / Material</label><input type="text" id="p-fabric" placeholder="e.g. 100% cotton 180gsm"></div>
+          <div class="af"><label>Available Colours</label><input type="text" id="p-colors" placeholder="e.g. White / Black / Navy / Red"></div>
+          <div class="af"><label>Available Sizes</label><input type="text" id="p-sizes" placeholder="e.g. XS–3XL"></div>
+          <div class="img-area">
+            <input type="file" id="img-upload" accept="image/*" multiple onchange="previewImages(event)">
+            <div style="font-size:1.8rem;color:rgba(255,255,255,.2);margin-bottom:.6rem;">⬆</div>
+            <p style="font-size:.85rem;font-weight:600;color:rgba(255,255,255,.45);">Click or drag to upload product images</p>
+            <p class="upload-hint">JPG · PNG · WEBP · Multiple images supported · First image = main image</p>
+            <div class="upload-preview" id="upload-preview"></div>
+          </div>
+        </div>
+        <button class="admin-save-btn" onclick="addProduct()">Save & Publish Product</button>
+      </div>
+    </div>
+    <div class="admin-tab-content" id="tab-manage">
+      <p style="font-size:.7rem;color:rgba(255,255,255,.25);margin-bottom:1.2rem;">Listed products — click Delete to remove</p>
+      <div class="admin-list" id="admin-product-list">
+        <div style="padding:2.5rem;text-align:center;font-size:.9rem;color:rgba(255,255,255,.2);">No products yet. Go to Add Product to upload.</div>
+      </div>
+    </div>
+    <div class="admin-tab-content" id="tab-settings">
+      <div class="settings-sec">
+        <h3 class="settings-title">Brand Info</h3>
+        <div class="settings-grid">
+          <div class="af"><label>Brand / Company Name</label><input type="text" id="s-brandname"></div>
+          <div class="af"><label>Est. Year Label</label><input type="text" id="s-founded"></div>
+        </div>
+      </div>
+      <div class="settings-sec">
+        <h3 class="settings-title">Contact Details</h3>
+        <div class="settings-grid">
+          <div class="af"><label>Email</label><input type="text" id="s-email" placeholder="info@yourcompany.com"></div>
+          <div class="af"><label>WhatsApp / Phone</label><input type="text" id="s-phone" placeholder="+86 138 0000 0000"></div>
+        </div>
+      </div>
+      <button class="admin-save-btn" onclick="saveSettings()">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL (for admin-added products) -->
+<div id="product-modal">
+  <div class="modal-box">
+    <div class="modal-img"><img id="modal-img" src="" alt=""></div>
+    <div class="modal-body">
+      <p class="modal-cat" id="modal-cat"></p>
+      <h2 class="modal-name" id="modal-name"></h2>
+      <p class="modal-desc" id="modal-desc"></p>
+      <p class="modal-detail"><strong>Fabric:</strong> <span id="modal-fabric"></span></p>
+      <p class="modal-detail"><strong>Colours:</strong> <span id="modal-colors"></span></p>
+      <p class="modal-detail"><strong>Sizes:</strong> <span id="modal-sizes"></span></p>
+      <p class="modal-detail" style="margin-top:.8rem;"><strong>MOQ:</strong> <span id="modal-moq"></span></p>
+      <a href="#contact" onclick="closeModal()" class="btn-accent" style="margin-top:1.5rem;display:inline-flex;font-size:.72rem;align-items:center;gap:.4rem;">Get a Quote →</a>
+    </div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+let products = JSON.parse(localStorage.getItem('qihang_products') || '[]');
+let settings = JSON.parse(localStorage.getItem('qihang_settings') || '{}');
+let pendingImgs = [];
+let currentLang = localStorage.getItem('qihang_lang') || 'en';
+const ADMIN_PASS = 'admin123';
+
+window.addEventListener('load', () => {
+  applySettings();
+  renderProducts();
+  renderAdminList();
+  prefillSettings();
+  applyLang(currentLang);
+});
+
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('qihang_lang', lang);
+  applyLang(lang);
+}
+
+function applyLang(lang) {
+  document.getElementById('btn-en').classList.toggle('active', lang==='en');
+  document.getElementById('btn-zh').classList.toggle('active', lang==='zh');
+  document.documentElement.lang = lang==='zh' ? 'zh-CN' : 'en';
+  document.querySelectorAll('[data-en][data-zh]').forEach(el => {
+    const v = el.getAttribute('data-'+lang);
+    if (!v) return;
+    if (el.tagName==='INPUT'||el.tagName==='TEXTAREA') el.placeholder = v;
+    else el.innerHTML = v;
+  });
+  document.querySelectorAll('[data-placeholder-en][data-placeholder-zh]').forEach(el => {
+    el.placeholder = el.getAttribute('data-placeholder-'+lang);
+  });
+  document.querySelectorAll('select option[data-en][data-zh]').forEach(opt => {
+    opt.textContent = opt.getAttribute('data-'+lang);
+  });
+  if (products.length) renderProducts();
+}
+
+// Product Detail Pages
+function openProductDetail(id) {
+  const page = document.getElementById('pdp-' + id);
+  if (!page) return;
+  page.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  page.scrollTop = 0;
+}
+
+function closeProductDetail(id) {
+  const page = document.getElementById('pdp-' + id);
+  if (!page) return;
+  page.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// Admin functions
+function openAdmin(e) { e&&e.preventDefault(); document.getElementById('admin-login').classList.add('open'); }
+function closeLogin() {
+  document.getElementById('admin-login').classList.remove('open');
+  document.getElementById('login-error').style.display='none';
+  document.getElementById('admin-password').value='';
+}
+function checkLogin() {
+  if (document.getElementById('admin-password').value===ADMIN_PASS) {
+    closeLogin();
+    document.getElementById('admin-panel').style.display='block';
+  } else {
+    document.getElementById('login-error').style.display='block';
+  }
+}
+function closeAdmin() { document.getElementById('admin-panel').style.display='none'; }
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.admin-tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function previewImages(e) {
+  pendingImgs = [];
+  const preview = document.getElementById('upload-preview');
+  preview.innerHTML = '';
+  Array.from(e.target.files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      pendingImgs.push(ev.target.result);
+      const img = document.createElement('img');
+      img.src = ev.target.result;
+      img.className = 'preview-img';
+      preview.appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function addProduct() {
+  const name = document.getElementById('p-name').value.trim();
+  if (!name) { showToast('Please enter a product name'); return; }
+  const p = {
+    id: Date.now().toString(),
+    name,
+    category: document.getElementById('p-cat').value,
+    desc: document.getElementById('p-desc').value,
+    moq: document.getElementById('p-moq').value,
+    fabric: document.getElementById('p-fabric').value,
+    colors: document.getElementById('p-colors').value,
+    sizes: document.getElementById('p-sizes').value,
+    imgs: [...pendingImgs]
+  };
+  products.push(p);
+  saveProducts();
+  renderProducts();
+  renderAdminList();
+  ['p-name','p-desc','p-moq','p-fabric','p-colors','p-sizes'].forEach(i => document.getElementById(i).value='');
+  document.getElementById('upload-preview').innerHTML='';
+  document.getElementById('img-upload').value='';
+  pendingImgs=[];
+  showToast('Product published successfully!');
+  switchTab('tab-manage', document.querySelectorAll('.admin-tab')[1]);
+}
+
+function deleteProduct(id) {
+  if (!confirm('Delete this product?')) return;
+  products = products.filter(p=>p.id!==id);
+  saveProducts();
+  renderProducts();
+  renderAdminList();
+  showToast('Product deleted');
+}
+
+function renderProducts() {
+  const extra = document.getElementById('extra-products');
+  if (!products.length) { extra.innerHTML=''; return; }
+  extra.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1px;background:var(--border);margin-top:1px;';
+  extra.innerHTML = products.map(p => `
+    <div class="prod-card" onclick="openModal('${p.id}')">
+      <div class="prod-img">
+        ${p.imgs&&p.imgs.length
+          ? `<div class="prod-img-inner"><img src="${p.imgs[0]}" alt="${p.name}"></div>`
+          : `<div class="prod-icon-bg"><div class="prod-icon-emoji">📦</div><div class="prod-icon-label">${p.category}</div></div>`}
+        <div class="prod-overlay"><div class="prod-overlay-btn">View Details</div></div>
+      </div>
+      <div class="prod-body">
+        <p class="prod-label">${p.category}</p>
+        <h3 class="prod-name">${p.name}</h3>
+        ${p.desc ? `<p class="prod-detail">${p.desc.substring(0,80)}${p.desc.length>80?'…':''}</p>` : ''}
+        <div class="prod-footer">
+          ${p.moq ? `<span class="prod-moq">${p.moq}</span>` : ''}
+          <span class="prod-arrow">→</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function renderAdminList() {
+  const list = document.getElementById('admin-product-list');
+  if (!products.length) {
+    list.innerHTML='<div style="padding:2.5rem;text-align:center;font-size:.9rem;color:rgba(255,255,255,.2);">No products. Go to Add Product to upload.</div>';
+    return;
+  }
+  list.innerHTML = products.map(p => `
+    <div class="admin-row">
+      ${p.imgs&&p.imgs.length
+        ? `<img class="admin-thumb" src="${p.imgs[0]}" alt="${p.name}">`
+        : `<div class="admin-thumb" style="display:flex;align-items:center;justify-content:center;font-size:.6rem;color:rgba(255,255,255,.2);">No img</div>`}
+      <div class="admin-meta"><div class="admin-pname">${p.name}</div><div class="admin-pcat">${p.category}</div></div>
+      <button class="admin-del" onclick="deleteProduct('${p.id}')">Delete</button>
+    </div>`).join('');
+}
+
+function openModal(id) {
+  const p = products.find(x=>x.id===id);
+  if (!p) return;
+  document.getElementById('modal-cat').textContent = p.category;
+  document.getElementById('modal-name').textContent = p.name;
+  document.getElementById('modal-desc').textContent = p.desc||'';
+  document.getElementById('modal-fabric').textContent = p.fabric||'—';
+  document.getElementById('modal-colors').textContent = p.colors||'—';
+  document.getElementById('modal-sizes').textContent = p.sizes||'—';
+  document.getElementById('modal-moq').textContent = p.moq||'—';
+  const img = document.getElementById('modal-img');
+  if (p.imgs&&p.imgs.length) { img.src=p.imgs[0]; img.style.display='block'; } else img.style.display='none';
+  document.getElementById('product-modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal() {
+  document.getElementById('product-modal').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+document.getElementById('product-modal').addEventListener('click', e => {
+  if (e.target===document.getElementById('product-modal')) closeModal();
+});
+
+function prefillSettings() {
+  document.getElementById('s-brandname').value = settings.brandname||'Qihang Apparel';
+  document.getElementById('s-email').value = settings.email||'';
+  document.getElementById('s-phone').value = settings.phone||'';
+  document.getElementById('s-founded').value = settings.founded||'Est. 2016';
+}
+
+function saveSettings() {
+  settings = {
+    brandname: document.getElementById('s-brandname').value,
+    email: document.getElementById('s-email').value,
+    phone: document.getElementById('s-phone').value,
+    founded: document.getElementById('s-founded').value
+  };
+  localStorage.setItem('qihang_settings', JSON.stringify(settings));
+  applySettings();
+  showToast('Settings saved!');
+}
+
+function applySettings() {
+  if (settings.email) {
+    const els = document.querySelectorAll('#contact-email, #contact-email-top');
+    els.forEach(el => el.textContent = settings.email);
+  }
+  if (settings.phone) {
+    const els = document.querySelectorAll('#contact-phone, #contact-phone-top');
+    els.forEach(el => el.textContent = settings.phone);
+  }
+  if (settings.founded) {
+    const b = document.getElementById('about-badge');
+    if (b) b.textContent = settings.founded;
+  }
+}
+
+function handleSubmit(e) {
+  e.preventDefault();
+  const el = document.getElementById('form-success');
+  el.textContent = currentLang==='zh'
+    ? '✓ 消息已发送！我们将在24小时内回复报价。'
+    : '✓ Message sent! We will reply with a quote within 24 hours.';
+  el.style.display='block';
+  e.target.reset();
+  setTimeout(()=>el.style.display='none', 6000);
+}
+
+function saveProducts() { localStorage.setItem('qihang_products', JSON.stringify(products)); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=
